@@ -37,7 +37,7 @@
     inquirySet: { textFee: 20, textCap: "不限", videoFee: 20, videoCap: "不限", revisitOff: "减10元", newOff: "首诊免费", tagOff: "未设置", minutes: 15, askAround: true, infoRequired: true, freeCount: "不限", paidFee: "未设置", paidDays: "7天", recommend: "图文问诊" },
     certs: { idCard: false, license: false, qual: false, sign: true, title: false },
     certPreview: {},
-    certForm: { name: "幸遥", org: "桐君堂", idType: "身份证", idNo: "", slide: 0 },
+    certForm: { name: "幸运", org: "桐君堂", idType: "身份证", idNo: "", slide: 0 },
     chatTab: "talk",
     followAuto: true,
     returnVisit: true,
@@ -109,9 +109,16 @@
     patientQ: "",
     classicQ: "",
     classicType: "全部",
+    classicTab: "classic",
+    agentAssist: true,
+    agentAuto: false,
+    agentSocial: [],
+    agentFiles: [],
+    agentTab: "recommend",
+    agentAbilities: [{ id: "ab1", name: "脾胃病问诊", level: 3 }],
     orderTab: "问诊",
     historyTab: "all",
-    ai: { draft: "", msgs: [{ me: false, text: "我是小家。可以说说主诉和舌象，我帮你整理辨证要点。处方仍由你确认。" }] },
+    ai: { draft: "", msgs: [{ me: false, text: "我是数字分身。可以说说主诉和舌象，我帮你整理辨证要点。处方仍由你确认。" }] },
     serverTab: "业务",
     msgs: {
       p1: [
@@ -217,7 +224,7 @@
   }
   function homeBar() { return `<div class="homebar" aria-hidden="true"></div>`; }
   function serviceFace(n) {
-    return `<svg class="svc-face" viewBox="0 0 64 64" width="${n}" height="${n}" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#ffe7cf"/><path d="M12 34c2-16 10-24 20-24s18 8 20 24c-6-6-14-8-20-8s-14 2-20 8z" fill="#6b3e22"/><circle cx="15" cy="24" r="6.5" fill="#6b3e22"/><circle cx="49" cy="24" r="6.5" fill="#6b3e22"/><circle cx="32" cy="38" r="13" fill="#fff6ee"/><circle cx="27" cy="37" r="1.5" fill="#3a2e26"/><circle cx="37" cy="37" r="1.5" fill="#3a2e26"/><path d="M28 43c1.3 1.5 2.8 2.1 4 2.1s2.7-.6 4-2.1" fill="none" stroke="#e07a32" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    return `<svg class="svc-face" viewBox="0 0 64 64" width="${n}" height="${n}" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#fff6f1"/><path d="M1 66c12-18 20-20 31-20s19 2 31 20v6H1z" fill="#e15d4c"/><path d="M26.5 49.5c1.8 4.2 3.6 5.8 5.5 5.8s3.7-1.6 5.5-5.8c-1.5 1.3-3.3 2-5.5 2s-4-.7-5.5-2z" fill="#fff"/><path d="M29.4 47.5h5.2c.4 2.6 0 5.2-.8 7.2h-3.6c-.8-2-1.2-4.6-.8-7.2z" fill="#ffe4d2"/><path d="M18 35.5c.4-12.2 5.8-20 14-20s13.6 7.8 14 20c-.8 2.2-2.6 5.2-4.6 6.4 1.2 2.2 1.4 4.8.6 7-3.4-1.4-6.4-1.6-10-1.6s-6.6.2-10 1.6c-.8-2.2-.6-4.8.6-7-2-1.2-3.8-4.2-4.6-6.4z" fill="#7a4a34"/><ellipse cx="32" cy="38.2" rx="11.4" ry="12.2" fill="#ffe6d4"/><path d="M21.2 34.8c1.8-8.2 5.6-13 10.8-13s9 4.8 10.8 13c-2.8-3.4-6.4-5-10.8-5s-8 1.6-10.8 5z" fill="#7a4a34"/><path d="M21.4 36c-.6 5.6.2 10.2 1.8 13.4-1.8-1.4-2.2-6.6-1.2-13.4z" fill="#7a4a34"/><path d="M42.6 36c.6 5.6-.2 10.2-1.8 13.4 1.8-1.4 2.2-6.6 1.2-13.4z" fill="#7a4a34"/><ellipse cx="25.6" cy="42.6" rx="2.3" ry="1.25" fill="#f6b5a6"/><ellipse cx="38.4" cy="42.6" rx="2.3" ry="1.25" fill="#f6b5a6"/><circle cx="28.2" cy="38.4" r="1.25" fill="#3a2a24"/><circle cx="35.8" cy="38.4" r="1.25" fill="#3a2a24"/><path d="M29.6 44.6c.8 1 1.6 1.45 2.4 1.45s1.6-.45 2.4-1.45" fill="none" stroke="#e08a6a" stroke-width="1.15" stroke-linecap="round"/><path d="M16 35c1-16 7-23 16-23s15 7 16 23" fill="none" stroke="#5c4036" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="35" r="5.2" fill="#5c4036"/><circle cx="16" cy="35" r="2.6" fill="#f6e4d6"/><circle cx="48" cy="35" r="5.2" fill="#5c4036"/><circle cx="48" cy="35" r="2.6" fill="#f6e4d6"/><path d="M48 39.2c2.2 2.4 2.4 4.6.8 6.2" fill="none" stroke="#5c4036" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   }
   function frame(opts) {
     const back = opts.tab
@@ -225,13 +232,13 @@
       : `<a class="back" href="#${opts.back || "/studio"}" aria-label="返回"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg></a>`;
     const center = opts.center || `<b>${esc(opts.title || "")}</b>`;
     const head = `${iosStatus()}<div class="navbar${opts.navClass ? " " + opts.navClass : ""}">${back}${center}<span class="side">${opts.side || ""}</span></div>`;
-    const fab = opts.tab ? `<button class="svc-fab" data-act="open-cs" aria-label="专属客服">${serviceFace(54)}<em>专属客服</em></button>` : "";
+    const fab = opts.tab ? `<button class="svc-fab" data-act="open-cs" aria-label="专属客服">${serviceFace(58)}<em>专属客服</em></button>` : "";
     return `<div class="stage"><div class="phone">${head}<div class="screen${opts.fill ? " fill" : ""}">${opts.body}</div>${opts.foot || ""}${opts.tab ? tabbar(opts.tab) : ""}${fab}${homeBar()}${overlay()}</div></div>`;
   }
 
   function loginView() {
     const L = S.login;
-    return `<div class="stage"><div class="phone">${iosStatus()}<div class="screen"><div class="login-hero"><div class="mark">仲</div><div class="h1">仲圣中医</div><p>幸遥 · 桐君堂 · 执业医师</p></div><div class="card login-card"><div class="field"><input class="control" data-bind="login.phone" placeholder="手机号" value="${esc(L.phone)}"/></div><div class="field"><input class="control" data-bind="login.code" placeholder="验证码，原型可留空" value="${esc(L.code)}"/><button class="btn btn-primary" data-act="send-code">${L.sent ? "已发送" : "获取"}</button></div><label class="agree"><input type="checkbox" data-bind="login.agree" ${L.agree ? "checked" : ""}/>已阅读并同意《用户协议》《隐私政策》</label><button class="btn btn-primary btn-block" data-act="login-ok" ${L.agree ? "" : "disabled"}>进入仲圣中医</button><p class="note">原型不发送短信。勾选协议后即可进入。</p><p class="note"><a href="web.html">打开网页端</a></p></div></div>${homeBar()}${overlay()}</div></div>`;
+    return `<div class="stage"><div class="phone">${iosStatus()}<div class="screen"><div class="login-hero"><div class="mark">仲</div><div class="h1">仲圣中医</div><p>幸运 · 桐君堂 · 执业医师</p></div><div class="card login-card"><div class="field"><input class="control" data-bind="login.phone" placeholder="手机号" value="${esc(L.phone)}"/></div><div class="field"><input class="control" data-bind="login.code" placeholder="验证码，原型可留空" value="${esc(L.code)}"/><button class="btn btn-primary" data-act="send-code">${L.sent ? "已发送" : "获取"}</button></div><label class="agree"><input type="checkbox" data-bind="login.agree" ${L.agree ? "checked" : ""}/>已阅读并同意《用户协议》《隐私政策》</label><button class="btn btn-primary btn-block" data-act="login-ok" ${L.agree ? "" : "disabled"}>进入仲圣中医</button><p class="note">原型不发送短信。勾选协议后即可进入。</p><p class="note"><a href="web.html">打开网页端</a></p></div></div>${homeBar()}${overlay()}</div></div>`;
   }
 
   function viewStatPatient() {
@@ -255,11 +262,16 @@
   function viewStatThanks() {
     return frame({ title: "感谢", back: "/studio", body: `<div class="card empty"><b>暂无感谢</b><p>问诊结束后，患者发来的感谢会记在这里。当前累计是 0。</p></div>` });
   }
+  function weekStats() {
+    const week = { patients: D.ranges["周"].patients, consult: D.ranges["周"].consult, solution: D.ranges["周"].solution };
+    const last = { patients: 2, consult: 4, solution: 1 };
+    const now = S.range === "上周" ? last : week;
+    const prev = S.range === "上周" ? week : last;
+    return { now, prev, prevName: S.range === "上周" ? "本周" : "上周" };
+  }
   function viewStudio() {
     const total = D.ranges["月"];
-    const week = D.ranges["周"];
-    const last = { patients: 2, consult: 4, solution: 1 };
-    const line = S.range === "上周" ? last : { patients: week.patients, consult: week.consult, solution: week.solution };
+    const stat = weekStats();
     const shortcuts = [
       ["patient", "添加患者", "/patient/add"], ["form", "问诊单", "/form"], ["rx", "开方", "/rx"], ["face", "面对面开方", "/rx/face"],
       ["notice", "编辑公告", "/announce"], ["clinic", "门诊预约", "/clinic"], ["article", "患教文章", "/article"], ["set", "工作室设置", "/studio-set"],
@@ -267,7 +279,7 @@
     ];
     const grid = shortcuts.map(([key, name, href], i) => `<a href="#${href}"><span class="tile t${i % 3}">${D.glyph(key)}</span><em>${name}</em></a>`).join("");
     const today = S.patients.filter((p) => p.status !== "已结束").slice(0, 3).map((p) => `<a class="cell" href="#/chat/${p.id}"><span class="pav">${esc(p.name.slice(0, 1))}</span><div style="flex:1"><b>${esc(p.name)}</b> ${tag(p.status)}<div class="sub">${esc(p.type)} · ${esc(p.complaint)}</div></div><span class="sub">${esc(p.left || "")}</span></a>`).join("");
-    const body = `<div class="studio-head"><div class="row"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}的工作室</b><div class="pills"><span>${esc(D.doctor.level)}</span><span class="${D.doctor.cert === "已通过" ? "ok" : ""}">${D.doctor.cert === "已通过" ? "已认证" : "未认证"}</span></div></div></div><div class="head-tools"><span class="switch-label">分身</span><button class="switch${S.cloneOn ? " on" : ""}" data-act="clone-toggle" aria-label="数字分身"></button><a class="qrbtn" href="#/qrcode" aria-label="工作室码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2h-2zM18 14h1v3h-3v-1M14 18h2v1"/></svg></a></div></div><div class="card stats-card"><div class="stats"><a href="#/stat/patient"><b>${total.patients}</b><span>患者</span></a><a href="#/stat/rx"><b>${total.solution}</b><span>处方</span></a><a href="#/follow"><b>${total.follow}</b><span>随访</span></a><a href="#/stat/thanks"><b>${total.thanks}</b><span>感谢</span></a></div><div class="ratio"><div class="seg">${["本周", "上周"].map((k) => `<button class="${S.range === k ? "on" : ""}" data-act="range" data-k="${k}">${k}</button>`).join("")}</div><span>患者 <b>${line.patients}</b></span><span>咨询 <b>${line.consult}</b></span><span>开方 <b>${line.solution}</b></span></div></div><div class="duo"><a class="duo-card a" href="#/consult"><span>进行中</span><b>今日问诊</b><small>查看患者回复</small></a><a class="duo-card b" href="#/rx"><span>待处理</span><b>去开方</b><small>药房、药材、诊金</small></a></div>${S.certOn && D.doctor.cert !== "已通过" ? `<div class="alert"><div style="flex:1"><b>身份和证照资料${D.doctor.cert === "审核中" ? "审核中" : "未提交"}</b><div class="sub">为了能顺利开通线上工作室，请完成认证和证照上传。</div></div><a class="btn btn-primary" href="#/certs">立即处理</a><button class="x" data-act="dismiss-cert">×</button></div>` : ""}<div class="sec"><b>常用功能</b></div><div class="card"><div class="grid4">${grid}</div></div><div class="sec"><b>今日问诊</b><a href="#/consult">全部</a></div><div class="card">${today}</div><div class="sec"><b>通知</b><a href="#/notify">全部</a></div><div class="card">${S.notices.slice(0, 2).map((item) => `<a class="cell" href="#/notify"><div style="flex:1"><b>${esc(item.title)}</b><div class="sub note-line">${esc(item.body)}</div></div><span class="sub">${esc(item.time)}</span></a>`).join("")}</div><div class="pair"><a class="pair-card warm" href="#/campaign"><b>膏方节</b><span>把合适的膏方分享给正在调理的患者</span><svg class="illu" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="58" cy="78" r="42" fill="#fff" opacity=".42"/><path d="M58 16h16c1 6 1 10 0 15H58c-1-5-1-9 0-15z" fill="#f08a4b"/><rect x="62" y="11" width="8" height="5" rx="1.6" fill="#c45c24"/><path d="M66 31v6" stroke="#e07a32" stroke-width="1.6" stroke-linecap="round"/><path d="M12 40c14-5 22 7 13 20-14 1-22-9-13-20z" fill="#f6b15c"/><path d="M20 48c2 5 2 8 1 11" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><path d="M76 42c9 1 12 10 4 14-8-1-12-9-4-14z" fill="#e9893d"/><ellipse cx="52" cy="124" rx="26" ry="5" fill="#e7b48a" opacity=".28"/><path d="M26 72h52c1.6 0 2.8 1.4 2.8 3v32c0 12-13 21-28.8 21S23.2 119 23.2 107V75c0-1.6 1.2-3 2.8-3z" fill="#fffaf4" stroke="#e2ae80" stroke-width="1.7"/><path d="M30 72c3-12 8-18 22-18s19 6 22 18" fill="#ffd7b4" stroke="#e2ae80" stroke-width="1.7"/><ellipse cx="52" cy="72" rx="26" ry="6.5" fill="#fff7f0" stroke="#e2ae80" stroke-width="1.6"/><path d="M52 58c-9 7-16 5-17-2 7 1 12 5 17 2 5 3 10 0 17-2-2 7-8 9-17 2z" fill="#f08a4b"/><path d="M40 88h24M40 98h14" stroke="#f0c4a4" stroke-width="1.8" stroke-linecap="round"/></svg></a><a class="pair-card cool" href="#/protocol/m1"><b>立冬膏方</b><span>扶正固本，补气养血</span><svg class="illu" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="58" cy="82" r="42" fill="#fff" opacity=".5"/><circle cx="22" cy="22" r="2.2" fill="#fff"/><circle cx="84" cy="20" r="1.8" fill="#fff"/><circle cx="72" cy="30" r="1.5" fill="#d7f0e2"/><path d="M16 46c18 7 36 7 54 1" stroke="#5f9470" stroke-width="1.8" stroke-linecap="round"/><circle cx="34" cy="40" r="6" fill="#f6c5cc"/><circle cx="50" cy="32" r="4.8" fill="#f0b4be"/><circle cx="64" cy="42" r="3.8" fill="#fff"/><circle cx="35" cy="40" r="1.3" fill="#e07a8a"/><path d="M10 70c12-14 18-12 20 2-12 3-18 1-20-2z" fill="#6fbf86"/><ellipse cx="52" cy="126" rx="26" ry="5" fill="#86b896" opacity=".22"/><path d="M26 78h52c1.6 0 2.8 1.4 2.8 3v30c0 12-13 20-28.8 20S23.2 123 23.2 111V81c0-1.6 1.2-3 2.8-3z" fill="#f6fff8" stroke="#86b896" stroke-width="1.7"/><path d="M30 78c3-12 8-18 22-18s19 6 22 18" fill="#d4f0dc" stroke="#86b896" stroke-width="1.7"/><ellipse cx="52" cy="78" rx="26" ry="6.2" fill="#fff" stroke="#86b896" stroke-width="1.6"/><path d="M40 94h24M40 104h14" stroke="#b7dcc4" stroke-width="1.8" stroke-linecap="round"/></svg></a></div>`;
+    const body = `<div class="studio-head"><div class="row"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}的工作室</b><div class="pills"><span>${esc(D.doctor.level)}</span><span class="${D.doctor.cert === "已通过" ? "ok" : ""}">${D.doctor.cert === "已通过" ? "已认证" : "未认证"}</span></div></div></div><div class="head-tools"><span class="switch-label">分身</span><button class="switch${S.cloneOn ? " on" : ""}" data-act="clone-toggle" aria-label="数字分身"></button><a class="qrbtn" href="#/qrcode" aria-label="工作室码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2h-2zM18 14h1v3h-3v-1M14 18h2v1"/></svg></a></div></div><div class="card stats-card"><div class="stats"><a href="#/stat/patient"><b>${total.patients}</b><span>患者</span></a><a href="#/stat/rx"><b>${total.solution}</b><span>处方</span></a><a href="#/follow"><b>${total.follow}</b><span>随访</span></a><a href="#/stat/thanks"><b>${total.thanks}</b><span>感谢</span></a></div><div class="ratio"><div class="ratio-switch"><button class="${S.range === "本周" ? "on" : ""}" data-act="range" data-k="本周">本周</button><span>/</span><button class="${S.range === "上周" ? "on" : ""}" data-act="range" data-k="上周">上周</button></div><span class="ratio-cell"><em>患者</em><b>${stat.now.patients}</b><i>/${stat.prev.patients}</i></span><span class="ratio-cell"><em>咨询</em><b>${stat.now.consult}</b><i>/${stat.prev.consult}</i></span><span class="ratio-cell"><em>开方</em><b>${stat.now.solution}</b><i>/${stat.prev.solution}</i></span><button class="ratio-go" data-act="range-detail" aria-label="查看对照"><svg viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></div></div><div class="duo"><a class="duo-card a" href="#/consult"><span>进行中</span><b>今日问诊</b><small>查看患者回复</small></a><a class="duo-card b" href="#/rx"><span>待处理</span><b>去开方</b><small>药房、药材、诊金</small></a></div>${S.certOn && D.doctor.cert !== "已通过" ? `<div class="alert"><div style="flex:1"><b>身份和证照资料${D.doctor.cert === "审核中" ? "审核中" : "未提交"}</b><div class="sub">为了能顺利开通线上工作室，请完成认证和证照上传。</div></div><a class="btn btn-primary" href="#/certs">立即处理</a><button class="x" data-act="dismiss-cert">×</button></div>` : ""}<div class="sec"><b>常用功能</b></div><div class="card"><div class="grid4">${grid}</div></div><div class="sec"><b>今日问诊</b><a href="#/consult">全部</a></div><div class="card">${today}</div><div class="sec"><b>通知</b><a href="#/notify">全部</a></div><div class="card">${S.notices.slice(0, 2).map((item) => `<a class="cell" href="#/notify"><div style="flex:1"><b>${esc(item.title)}</b><div class="sub note-line">${esc(item.body)}</div></div><span class="sub">${esc(item.time)}</span></a>`).join("")}</div><div class="pair"><a class="pair-card warm" href="#/campaign"><b>膏方节</b><span>把合适的膏方分享给正在调理的患者</span><svg class="illu" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="58" cy="78" r="42" fill="#fff" opacity=".42"/><path d="M58 16h16c1 6 1 10 0 15H58c-1-5-1-9 0-15z" fill="#f08a4b"/><rect x="62" y="11" width="8" height="5" rx="1.6" fill="#c45c24"/><path d="M66 31v6" stroke="#e07a32" stroke-width="1.6" stroke-linecap="round"/><path d="M12 40c14-5 22 7 13 20-14 1-22-9-13-20z" fill="#f6b15c"/><path d="M20 48c2 5 2 8 1 11" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><path d="M76 42c9 1 12 10 4 14-8-1-12-9-4-14z" fill="#e9893d"/><ellipse cx="52" cy="124" rx="26" ry="5" fill="#e7b48a" opacity=".28"/><path d="M26 72h52c1.6 0 2.8 1.4 2.8 3v32c0 12-13 21-28.8 21S23.2 119 23.2 107V75c0-1.6 1.2-3 2.8-3z" fill="#fffaf4" stroke="#e2ae80" stroke-width="1.7"/><path d="M30 72c3-12 8-18 22-18s19 6 22 18" fill="#ffd7b4" stroke="#e2ae80" stroke-width="1.7"/><ellipse cx="52" cy="72" rx="26" ry="6.5" fill="#fff7f0" stroke="#e2ae80" stroke-width="1.6"/><path d="M52 58c-9 7-16 5-17-2 7 1 12 5 17 2 5 3 10 0 17-2-2 7-8 9-17 2z" fill="#f08a4b"/><path d="M40 88h24M40 98h14" stroke="#f0c4a4" stroke-width="1.8" stroke-linecap="round"/></svg></a><a class="pair-card cool" href="#/protocol/m1"><b>立冬膏方</b><span>扶正固本，补气养血</span><svg class="illu" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="58" cy="82" r="42" fill="#fff" opacity=".5"/><circle cx="22" cy="22" r="2.2" fill="#fff"/><circle cx="84" cy="20" r="1.8" fill="#fff"/><circle cx="72" cy="30" r="1.5" fill="#d7f0e2"/><path d="M16 46c18 7 36 7 54 1" stroke="#5f9470" stroke-width="1.8" stroke-linecap="round"/><circle cx="34" cy="40" r="6" fill="#f6c5cc"/><circle cx="50" cy="32" r="4.8" fill="#f0b4be"/><circle cx="64" cy="42" r="3.8" fill="#fff"/><circle cx="35" cy="40" r="1.3" fill="#e07a8a"/><path d="M10 70c12-14 18-12 20 2-12 3-18 1-20-2z" fill="#6fbf86"/><ellipse cx="52" cy="126" rx="26" ry="5" fill="#86b896" opacity=".22"/><path d="M26 78h52c1.6 0 2.8 1.4 2.8 3v30c0 12-13 20-28.8 20S23.2 123 23.2 111V81c0-1.6 1.2-3 2.8-3z" fill="#f6fff8" stroke="#86b896" stroke-width="1.7"/><path d="M30 78c3-12 8-18 22-18s19 6 22 18" fill="#d4f0dc" stroke="#86b896" stroke-width="1.7"/><ellipse cx="52" cy="78" rx="26" ry="6.2" fill="#fff" stroke="#86b896" stroke-width="1.6"/><path d="M40 94h24M40 104h14" stroke="#b7dcc4" stroke-width="1.8" stroke-linecap="round"/></svg></a></div>`;
     return frame({ title: "工作室", tab: "studio", body });
   }
   function serviceBanner(tone) {
@@ -368,7 +380,7 @@
     const sug = (S.rx.herbQ || "").trim();
     const hits = sug ? D.catalog.filter((c) => c.name.includes(sug)).slice(0, 5) : [];
     const cost = herbCost();
-    const body = `<div class="card"><div class="between"><b>${esc(p.name)}</b><a href="#/patient">更换</a></div><p class="sub">${esc(p.gender)} · ${p.age}岁 · ${esc(p.phone)}</p><input class="control" data-bind="rx.disease" value="${esc(S.rx.disease)}" style="margin:8px 0"/><input class="control" data-bind="rx.syndrome" value="${esc(S.rx.syndrome)}"/><label class="sub">问诊记录 · 选填，患者不可见</label><textarea class="control" data-bind="rx.record">${esc(S.rx.record)}</textarea></div><div class="card"><div class="sub">剂型和药房</div><select class="control" data-bind="rx.form" data-render="1" style="margin:8px 0">${D.forms.map((f) => `<option ${S.rx.form === f ? "selected" : ""}>${f}</option>`).join("")}</select><button class="cell" data-act="open-pharmacy"><span>${esc(ph.name)}</span><b>更换</b></button><p class="sub">${esc(ph.ship)} · ${ph.decoct ? "可代煎" : "不代煎"}</p></div><div class="card"><div class="between"><b>Rp ${S.rx.herbs.length} 味</b><span class="row"><button class="btn btn-text" data-act="compare-rx">对比</button><a href="#/rx/common">常用方</a></span></div><p class="sub">¥${(cost / (Number(S.rx.days) || 1)).toFixed(2)}/帖 · 共 ${S.rx.days} 帖 · <button class="btn btn-text" data-act="open-detail">查看明细</button></p><div class="row rx-tools"><button class="btn btn-ghost" data-act="open-scale">按倍改量</button><button class="btn btn-ghost" data-act="open-smart">智能录入</button></div>${S.rx.herbs.map((h, i) => `<div class="herb"><button class="btn btn-text" data-act="open-herb-decoct" data-i="${i}">${esc(h.name)}${h.decoct ? " · " + esc(h.decoct) : ""}</button><span class="stepper"><button data-act="dose" data-i="${i}" data-d="-1">−</button>${h.dose}g<button data-act="dose" data-i="${i}" data-d="1">+</button></span><button class="btn btn-text" data-act="del-herb" data-i="${i}">删</button></div>`).join("")}<div class="field"><input class="control" data-bind="rx.herbQ" data-render="1" placeholder="输入药材" value="${esc(S.rx.herbQ)}"/></div><div class="row">${hits.map((c) => `<button class="btn btn-ghost" data-act="pick-herb" data-name="${esc(c.name)}">${esc(c.name)}</button>`).join("")}</div></div><div class="card"><div class="row"><button class="btn btn-ghost${S.rx.usage === "内服" ? " on" : ""}" data-act="usage" data-v="内服">内服</button><button class="btn btn-ghost${S.rx.usage === "外用" ? " on" : ""}" data-act="usage" data-v="外用">外用</button><button class="btn btn-ghost${S.rx.decoct === "代煎" ? " on" : ""}" data-act="decoct" data-v="代煎">代煎</button><button class="btn btn-ghost${S.rx.decoct === "自煎" ? " on" : ""}" data-act="decoct" data-v="自煎">自煎</button></div><button class="cell" data-act="open-dose"><span>每日帖 / 分次 / 天数</span><b>${S.rx.perDay} / ${S.rx.times} / ${S.rx.days}</b></button><button class="cell" data-act="open-fee"><span>诊金</span><b>${S.rx.fee ? "¥" + S.rx.fee : "免费"}</b></button><button class="cell" data-act="open-visible"><span>患者在线查看</span><b>${esc(S.rx.visible)}</b></button><button class="cell" data-act="open-follow"><span>复诊及随访</span><b>${esc(S.rx.revisit)}</b></button><button class="cell" data-act="open-price"><span>其他设置</span><b>${esc(S.rxSet.priceTier)}</b></button><button class="cell" data-act="open-service"><span>诊后服务</span><b>¥${S.rxSet.serviceFee}</b></button><button class="cell" data-act="open-ship"><span>配送安排</span><b>查看</b></button><label class="sub">医嘱</label><textarea class="control" data-bind="rx.note">${esc(S.rx.note)}</textarea><div class="kv"><span>药材费用</span><b>¥${cost.toFixed(0)}</b></div><p class="note">桃仁超过 10g、细辛超过 3g、附片超过 15g，需要签字后才能发出。</p></div>`;
+    const body = `<div class="card"><div class="between"><b>${esc(p.name)}</b><a href="#/patient">更换</a></div><p class="sub">${esc(p.gender)} · ${p.age}岁 · ${esc(p.phone)}</p><input class="control" data-bind="rx.disease" value="${esc(S.rx.disease)}" style="margin:8px 0"/><input class="control" data-bind="rx.syndrome" value="${esc(S.rx.syndrome)}"/><label class="sub">问诊记录 · 选填，患者不可见</label><textarea class="control" data-bind="rx.record">${esc(S.rx.record)}</textarea></div><div class="card"><div class="sub">剂型和药房</div><select class="control" data-bind="rx.form" data-render="1" style="margin:8px 0">${D.forms.map((f) => `<option ${S.rx.form === f ? "selected" : ""}>${f}</option>`).join("")}</select><button class="cell" data-act="open-pharmacy"><span>${esc(ph.name)}</span><b>更换</b></button><p class="sub">${esc(ph.ship)} · ${ph.decoct ? "可代煎" : "不代煎"}</p></div><div class="card"><div class="between"><b>Rp ${S.rx.herbs.length} 味</b><span class="row"><button class="btn btn-text" data-act="compare-rx">对比</button><a href="#/rx/common">常用方</a></span></div><p class="sub">¥${(cost / (Number(S.rx.days) || 1)).toFixed(2)}/帖 · 共 ${S.rx.days} 帖 · <button class="btn btn-text" data-act="open-detail">查看明细</button></p><div class="row rx-tools"><button class="btn btn-ghost" data-act="open-scale">按倍改量</button><button class="btn btn-ghost" data-act="open-smart">智能录入</button></div>${S.rx.herbs.map((h, i) => `<div class="herb"><button class="btn btn-text" data-act="open-herb-decoct" data-i="${i}">${esc(h.name)}${h.decoct ? " · " + esc(h.decoct) : ""}</button><span class="stepper"><button data-act="dose" data-i="${i}" data-d="-1">−</button><button class="gram" data-act="open-herb-gram" data-i="${i}">${h.dose}g</button><button data-act="dose" data-i="${i}" data-d="1">+</button></span><button class="btn btn-text" data-act="del-herb" data-i="${i}">删</button></div>`).join("")}<div class="field"><input class="control" data-bind="rx.herbQ" data-render="1" placeholder="输入药材" value="${esc(S.rx.herbQ)}"/></div><div class="row">${hits.map((c) => `<button class="btn btn-ghost" data-act="pick-herb" data-name="${esc(c.name)}">${esc(c.name)}</button>`).join("")}</div></div><div class="card"><div class="row"><button class="btn btn-ghost${S.rx.usage === "内服" ? " on" : ""}" data-act="usage" data-v="内服">内服</button><button class="btn btn-ghost${S.rx.usage === "外用" ? " on" : ""}" data-act="usage" data-v="外用">外用</button><button class="btn btn-ghost${S.rx.decoct === "代煎" ? " on" : ""}" data-act="decoct" data-v="代煎">代煎</button><button class="btn btn-ghost${S.rx.decoct === "自煎" ? " on" : ""}" data-act="decoct" data-v="自煎">自煎</button></div><button class="cell" data-act="open-dose"><span>每日帖 / 分次 / 天数</span><b>${S.rx.perDay} / ${S.rx.times} / ${S.rx.days}</b></button><button class="cell" data-act="open-fee"><span>诊金</span><b>${S.rx.fee ? "¥" + S.rx.fee : "免费"}</b></button><button class="cell" data-act="open-visible"><span>患者在线查看</span><b>${esc(S.rx.visible)}</b></button><button class="cell" data-act="open-follow"><span>复诊及随访</span><b>${esc(S.rx.revisit)}</b></button><button class="cell" data-act="open-price"><span>其他设置</span><b>${esc(S.rxSet.priceTier)}</b></button><button class="cell" data-act="open-service"><span>诊后服务</span><b>¥${S.rxSet.serviceFee}</b></button><button class="cell" data-act="open-ship"><span>配送安排</span><b>查看</b></button><label class="sub">医嘱</label><textarea class="control" data-bind="rx.note">${esc(S.rx.note)}</textarea><div class="kv"><span>药材费用</span><b>¥${cost.toFixed(0)}</b></div><p class="note">桃仁超过 10g、细辛超过 3g、附片超过 15g，需要签字后才能发出。</p></div>`;
     return frame({ title: "线上开方", back: "/rx", side: `<a class="btn btn-text" href="#/history">历史</a><button class="btn btn-text" data-act="clear-herbs">清空</button>`, body, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="send-rx">确认并发送给患者</button></div>` });
   }
   function viewPhoto() {
@@ -400,7 +412,7 @@
   function openCommonHerbs() {
     const d = S.commonDraft;
     if (!d) return;
-    const rows = d.herbs.map((h, i) => `<div class="herb"><b>${esc(h[0])}</b><span class="stepper"><button data-act="common-dose" data-i="${i}" data-d="-1">−</button>${h[1]}g<button data-act="common-dose" data-i="${i}" data-d="1">+</button></span><button class="btn btn-text" data-act="common-del-herb" data-i="${i}">删</button></div>`).join("") || `<p class="sub">还没有药材</p>`;
+    const rows = d.herbs.map((h, i) => `<div class="herb"><b>${esc(h[0])}</b><span class="stepper"><button data-act="common-dose" data-i="${i}" data-d="-1">−</button>${h[1]}g<button data-act="common-dose" data-i="${i}" data-d="1">+</button></span><button class="icon-del" data-act="common-del-herb" data-i="${i}" aria-label="删除"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14"/><path d="M9.5 7V5.6A1.6 1.6 0 0 1 11.1 4h1.8a1.6 1.6 0 0 1 1.6 1.6V7"/><path d="M7.4 7.2 8.1 19a1.4 1.4 0 0 0 1.4 1.3h5a1.4 1.4 0 0 0 1.4-1.3l.7-11.8"/><path d="M10.2 11v6M13.8 11v6"/></svg></button></div>`).join("") || `<p class="sub">还没有药材</p>`;
     const add = D.catalog.slice(0, 8).map((c) => `<button class="chip" data-act="common-add-herb" data-name="${esc(c.name)}">${esc(c.name)}</button>`).join("");
     openModal("编辑药材", rows + `<p class="sub">点一下加入</p><div class="row">${add}</div>`, `<button class="btn btn-primary btn-block" data-act="close">完成</button>`);
   }
@@ -493,7 +505,7 @@
   }
   function viewFollow() {
     const days = ["日", "一", "二", "三", "四", "五", "六"];
-    return frame({ title: "随访", back: "/studio", body: `<div class="card"><b>2026年12月</b><div class="cal" style="margin-top:8px">${days.map((d) => `<span class="sub">${d}</span>`).join("")}${Array.from({ length: 31 }, (_, i) => i + 1).map((d) => `<button class="${S.followDay === d ? "on" : ""} ${S.follows.some((f) => f.day === d) ? "mark" : ""}" data-act="follow-day" data-d="${d}">${d === 7 ? "今" : d}</button>`).join("")}</div></div><div class="card"><b>${S.followDay} 日</b>${S.follows.filter((f) => f.day === S.followDay).map((f) => `<div class="cell"><div style="flex:1"><b>${esc(f.patient)}</b><div class="sub">${esc(f.text)}</div></div><button class="btn btn-text" data-act="follow-edit" data-day="${f.day}" data-text="${esc(f.text)}">编辑</button><button class="btn btn-text" data-act="follow-done" data-day="${f.day}" data-text="${esc(f.text)}">${f.done ? "已完成" : "完成"}</button></div>`).join("") || `<p class="sub">这一天还没有随访。</p>`}<button class="btn btn-primary btn-block" data-act="open-follow-plan">添加随访计划</button><p class="note">患者填写部分在患者端完成。</p></div>` });
+    return frame({ title: "随访", back: "/studio", body: `<div class="card"><b>2026年12月</b><div class="cal" style="margin-top:8px">${days.map((d) => `<span class="sub">${d}</span>`).join("")}${Array.from({ length: 31 }, (_, i) => i + 1).map((d) => `<button class="${S.followDay === d ? "on" : ""} ${S.follows.some((f) => f.day === d) ? "has" : ""}" data-act="follow-day" data-d="${d}">${d === 7 ? "今" : d}</button>`).join("")}</div></div><div class="card"><b>${S.followDay} 日</b>${S.follows.filter((f) => f.day === S.followDay).map((f) => `<div class="cell"><div style="flex:1"><b>${esc(f.patient)}</b><div class="sub">${esc(f.text)}</div></div><button class="btn btn-text" data-act="follow-edit" data-day="${f.day}" data-text="${esc(f.text)}">编辑</button><button class="btn btn-text" data-act="follow-done" data-day="${f.day}" data-text="${esc(f.text)}">${f.done ? "已完成" : "完成"}</button></div>`).join("") || `<p class="sub">这一天还没有随访。</p>`}<button class="btn btn-primary btn-block" data-act="open-follow-plan">添加随访计划</button><p class="note">患者填写部分在患者端完成。</p></div>` });
   }
   function viewFollowEdit() {
     const hit = S.followEdit;
@@ -589,6 +601,7 @@
     return frame({ title: "证照资料", back: "/certs", body: `<div class="card"><b>上传证照</b><p class="sub">根据互联网诊疗管理办法，线上执业需要提交相关证照。</p>${row("idCard", "身份证件", c.idCard)}${row("license", "执业医师证", c.license)}${row("qual", "医师资格证", c.qual)}${row("sign", "电子签名", c.sign)}${row("title", "职称证明", c.title, true)}</div>`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="submit-cert" ${D.doctor.cert === "已通过" ? "disabled" : ""}>${D.doctor.cert === "未提交" ? "提交审核" : D.doctor.cert}</button></div>` });
   }
   function viewMine() {
+    S.cloneBack = "";
     const groups = [
       ["执业资料", [["个人信息", "/profile"], ["我的资质", "/aptitude"], ["实名认证", "/certs"], ["擅长", "/profile/skill"], ["简介", "/profile/intro"], ["绑定经纪人", "/broker"], ["工作室设置", "/studio-set"], ["问诊设置", "/inquiry-set"]]],
       ["业务", [["我的患者", "/patient"], ["我的订单", "/order"], ["我的绩效", "/income"], ["钱包账单", "/wallet"], ["药师审方", "/pharmacist"], ["报告解读", "/report"], ["诊疗方案", "/plan/edit"], ["检查检验", "/exam"], ["服务设置", "/server"], ["数字分身", "/clone"]]],
@@ -611,9 +624,61 @@
   function viewNotify() {
     return frame({ title: "通知", back: "/studio", side: `<button class="btn btn-text" data-act="read-all">已读</button>`, body: `<div class="card">${S.notices.map((n) => `<div class="cell"><div style="flex:1"><b>${esc(n.title)}</b> ${n.read ? "" : '<span class="tag danger">未读</span>'}<div class="sub note-line">${esc(n.body)}</div></div></div>`).join("")}</div>` });
   }
+  function libTabs() {
+    const on = S.classicTab === "digit" ? "digit" : "classic";
+    return `<div class="lib-tabs"><button class="${on === "classic" ? "on" : ""}" data-act="classic-tab" data-k="classic">经典</button><i></i><button class="${on === "digit" ? "on" : ""}" data-act="classic-tab" data-k="digit">数字</button></div>`;
+  }
+  function libIcon(kind) {
+    const s = `viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"`;
+    const icons = {
+      intro: `<svg ${s}><rect x="13" y="6" width="22" height="30" rx="1.6"/><path d="M18 13h12M18 18h12M18 23h12M18 28h8"/><text x="24" y="40" text-anchor="middle" font-size="5.2" fill="currentColor" stroke="none">仲圣平台</text></svg>`,
+      case: `<svg ${s}><path d="M10 34c4-14 8-20 14-20s10 6 14 20"/><path d="M16 16v16M22 12v20M28 14v18M34 18v12"/><path d="M12 30l22-16"/></svg>`,
+      formula: `<svg ${s}><path d="M8 16h20v6H8zM10 22h20v6H10zM12 28h20v6H12z"/><circle cx="34" cy="30" r="6"/><path d="M38.2 34.2L43 39"/></svg>`,
+      child: `<svg ${s}><circle cx="18" cy="14" r="5"/><path d="M10 34c1-8 4-12 8-12s7 4 8 12"/><circle cx="31" cy="20" r="3.2"/><path d="M26 34c.6-5 2.4-8 5-8s4.4 3 5 8"/></svg>`,
+      point: `<svg ${s}><path d="M24 8c6 2 8 8 8 14v16c0 4-3 6-8 6s-8-2-8-6V22c0-6 2-12 8-14z"/><path d="M24 12v28" stroke-dasharray="2 2"/><circle cx="24" cy="20" r="1.6" fill="currentColor"/><circle cx="24" cy="28" r="2.4"/><circle cx="20" cy="26" r="1.3" fill="currentColor"/><circle cx="28" cy="26" r="1.3" fill="currentColor"/></svg>`,
+      herb: `<svg ${s}><path d="M16 40c8-2 14-10 16-22"/><path d="M18 28c6-1 10-6 12-12M22 34c6 0 10-4 12-8M14 24c5 2 8 6 8 12"/></svg>`,
+      orbit: `<svg ${s}><circle cx="24" cy="26" r="4"/><path d="M18 38c1-6 3-8 6-8s5 2 6 8"/><path d="M34 14a14 14 0 0 1 4 20"/><path d="M38 12l-2 4h4"/><path d="M14 36a14 14 0 0 1-2-16"/><path d="M10 22l2-4H8"/></svg>`,
+      meridian: `<svg ${s}><circle cx="24" cy="8" r="3"/><path d="M24 11v6M16 20h16M24 20v16M18 36l6 6 6-6M24 28v4"/><path d="M16 20c-4 4-6 10-4 16M32 20c4 4 6 10 4 16"/></svg>`,
+      dong: `<svg ${s}><circle cx="24" cy="22" r="12"/><circle cx="24" cy="22" r="5"/><path d="M24 10v4M24 30v4M12 22h4M32 22h4M15 13l3 3M30 28l3 3M15 31l3-3M30 16l3-3"/><text x="24" y="24" text-anchor="middle" font-size="7" fill="currentColor" stroke="none">童</text></svg>`,
+      shanghan: `<svg ${s}><path d="M12 12h22c2 8 2 14 0 24H12c2-10 2-16 0-24z"/><path d="M16 18h12M16 24h12M16 30h8"/></svg>`,
+      jingui: `<svg ${s}><path d="M8 14h14c2 8 2 14 0 20H8V14zM40 14H26c-2 8-2 14 0 20h14V14z"/><path d="M28 30c4-6 8-8 12-8"/></svg>`
+    };
+    return icons[kind] || icons.intro;
+  }
+  function viewDigit() {
+    const bars = [["服务", 22, 44], ["特质", 18, 36], ["学术", 16, 32], ["诊疗", 30, 60]];
+    return `<div class="card digit-hero"><div class="digit-num"><b>86</b><span>分</span></div><p>超过了 72% 的医师</p><div class="digit-bars">${bars.map(([n, v, h]) => `<span><i style="height:${h}px"></i><em>${n}</em><b>${v}</b></span>`).join("")}</div></div><div class="card"><b>控制台</b><div class="digit-pair"><div><strong>AI<em>「辅助」</em>回复</strong><p>接诊后，数字分身可以自动代替您与患者交流</p></div><div><strong>AI<em>「自动」</em>回复</strong><p>功能开启后，数字分身可以自动接单代替您与患者交流</p></div></div><div class="digit-line"></div><div class="digit-pair digit-switches"><button class="switch${S.agentAssist ? " on" : ""}" data-act="agent-assist" aria-label="辅助回复"></button><button class="switch${S.agentAuto ? " on" : ""}" data-act="agent-auto" aria-label="自动回复"></button></div></div><div class="card"><b>服务能力</b><div class="sub">今日 +2</div><div class="digit-service"><div><span>今日服务人数</span><b>6</b><div class="sub">2026-12-08</div></div><div><span>累计服务人数</span><b>128</b></div><div><span>好评率</span><b>96%</b></div></div></div><div class="card"><b>个人特质</b><p class="sub">由三个维度的得分相加组成</p><a class="cell" href="#/agent/social" style="color:inherit"><div style="flex:1"><b>社交性格</b><div class="sub">社交性格是影响患者是否愿意继续交流的重要因素。得分越高，越容易把问诊进行下去。</div></div><span class="sub">›</span></a></div><div class="card"><b>学术能力</b><p class="sub">上传历史处方或文献，可提升分身的诊疗能力</p><div class="empty" style="padding:20px 8px"><b>暂无诊疗知识文件</b><p>上传成功可获得相应积分</p></div><p class="note">当前数字分身通过已上传文件学习诊疗能力。</p><a class="btn btn-primary btn-block" href="#/agent/knowledge">上传诊疗知识文件</a></div><div class="card"><b>诊疗能力</b><div class="sub">今日 +4</div><div class="digit-ability"><div class="between"><span class="tag">诊疗能力</span><b>脾胃病问诊</b></div><div class="kv"><span>训练难度</span><b class="digit-diff"><i></i><i></i><i></i><i class="off"></i></b></div><div class="kv"><span>今日得分</span><b>4</b></div><div class="row"><button class="btn btn-ghost" data-act="agent-try">体验一下</button><a class="btn btn-ghost" href="#/agent/ability">开启新能力</a><button class="btn btn-primary" data-act="agent-train">前往训练</button></div></div></div>`;
+  }
   function viewClassic() {
-    const list = D.classic.filter((c) => (S.classicType === "全部" || c.type === S.classicType) && (!S.classicQ || c.name.includes(S.classicQ)));
-    return frame({ title: "经典", tab: "classic", body: `<div class="between"><input class="control" style="width:46%" data-bind="classicQ" data-render="1" placeholder="搜索" value="${esc(S.classicQ)}"/><a class="btn btn-ghost" href="#/tongue">舌诊</a><a class="btn btn-ghost" href="#/wuyun">五运六气</a></div><div class="chips" style="margin-top:8px">${["全部", "药材", "方剂", "腧穴"].map((t) => `<button class="chip${S.classicType === t ? " on" : ""}" data-act="ctype" data-k="${t}">${t}</button>`).join("")}</div><div class="card">${list.map((c) => `<a class="cell" href="#/classic/${c.id}"><div><b>${esc(c.name)}</b><div class="sub">${esc(c.type)} · ${esc(c.brief)}</div></div></a>`).join("") || `<div class="empty">没有内容</div>`}</div>` });
+    const q = (S.classicQ || "").trim();
+    const items = [
+      ["intro", "平台介绍"], ["case", "涂师医案"], ["formula", "方剂查询"],
+      ["child", "儿童轻抚"], ["point", "元气寻穴"], ["herb", "中药知识"],
+      ["orbit", "元气运行轨迹"], ["meridian", "十二经络"], ["dong", "董氏奇穴"],
+      ["shanghan", "学伤寒"], ["jingui", "金匮要略"]
+    ].filter(([, name]) => !q || name.includes(q));
+    const lastRow = items.length - ((items.length % 3) || 3);
+    const grid = items.map(([id, name], i) => `<a class="${i < lastRow ? "line" : ""}" href="#${id === "orbit" ? "/wuyun" : "/classic/" + id}"><span class="lib-ico">${libIcon(id)}</span><em>${name}</em></a>`).join("");
+    const classic = `<label class="lib-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><input data-bind="classicQ" data-render="1" placeholder="请输入需要的内容" value="${esc(S.classicQ)}"/></label><div class="lib-board"><div class="lib-grid">${grid || `<div class="empty">没有内容</div>`}</div></div>`;
+    return frame({ center: libTabs(), tab: "classic", body: S.classicTab === "digit" ? viewDigit() : classic });
+  }
+  function viewLibDetail(id) {
+    const pages = {
+      intro: ["平台介绍", "仲圣互联网医院面向执业医师，用来接诊、开方、随访，并查阅经典。这里是入口说明，不替代医院制度。"],
+      case: ["涂师医案", "按病证查阅涂师临证思路。原型只保留目录，不替代医案原文。"],
+      formula: ["方剂查询", "归脾汤：益气补血，健脾养心。用于心脾两虚之不寐、心悸。剂量由医师酌定。"],
+      child: ["儿童轻抚", "小儿推拿常用手法示意。定位和操作以教材为准，不在这里替代手法教学。"],
+      point: ["元气寻穴", "足三里，足阳明胃经。健脾和胃。定位与操作以教材为准。"],
+      herb: ["中药知识", "黄芪，甘，微温。补气升阳，固表利水。常用参考 10–30g，由医师酌定。"],
+      meridian: ["十二经络", "手三阴、手三阳、足三阴、足三阳。此处只标循行名称，不画临床取穴。"],
+      dong: ["董氏奇穴", "董氏奇穴按部位分区取穴。此处只作目录，具体穴位以教材为准。"],
+      shanghan: ["学伤寒", "《伤寒论》六经辨证的阅读入口。太阳、阳明、少阳、太阴、少阴、厥阴。"],
+      jingui: ["金匮要略", "《金匮要略》杂病辨治的阅读入口。原型只保留书名和阅读说明。"]
+    };
+    const hit = pages[id];
+    if (!hit) return viewClassicDetail(id);
+    const extra = id === "formula" ? `<button class="btn btn-primary" data-act="classic-rx" data-name="归脾汤">写入处方医嘱</button>` : "";
+    return frame({ title: hit[0], back: "/classic", body: `<div class="card"><p>${hit[1]}</p><p class="note">原型只保留条目说明。</p>${extra}</div>` });
   }
   function viewClassicDetail(id) {
     const c = D.classic.find((x) => x.id === id);
@@ -645,10 +710,31 @@
     if (!r) return frame({ title: "报告", back: "/report", body: `<div class="empty">没有这份报告</div>` });
     return frame({ title: r.name, back: "/report", body: `<div class="card">${kv([["患者", esc(r.patient)], ["摘要", esc(r.summary)]])}<textarea class="control" id="report-note" placeholder="解读意见">${esc(r.note)}</textarea><button class="btn btn-primary btn-block" data-act="save-report" data-id="${r.id}">发送解读</button></div>` });
   }
+  function viewAgentSocial() {
+    S.classicTab = "digit";
+    const list = S.agentSocial;
+    const rows = list.length ? list.map((f) => `<div class="cell"><div style="flex:1"><b>${esc(f.name)}</b><div class="sub">${esc(f.time)}</div></div><button class="btn btn-text" data-act="agent-social-del" data-id="${f.id}">删除</button></div>`).join("") : `<div class="empty"><b>还没有聊天记录</b><p>上传后可以解析语言习惯。</p></div>`;
+    return frame({ title: "社交性格", back: "/classic", side: `<span class="sub">+18分</span>`, body: `<div class="card"><b>社交性格</b><p class="sub">内容由分身整理，仅供参考。</p><p>${list.length ? "说话偏温和，少堆术语，会先追问舌象和大便。" : "上传会话后，这里会整理出说话习惯。"}</p><button class="btn btn-ghost" data-act="agent-parse">解析</button></div><p class="note">系统每 24 小时解析一次，也可以随时手动解析。</p><div class="card">${rows}</div>`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="agent-social-add">上传聊天记录</button></div>` });
+  }
+  function viewAgentKnowledge() {
+    S.classicTab = "digit";
+    const list = S.agentFiles;
+    const rows = list.length ? list.map((f) => `<div class="cell"><div style="flex:1"><b>${esc(f.name)}</b><div class="sub">上传时间 ${esc(f.time)} · +3分</div></div><button class="btn btn-text" data-act="agent-file-del" data-id="${f.id}">删除</button></div>`).join("") : `<div class="empty"><b>点击下方按钮上传诊疗知识文件</b><p>上传成功可获得相应积分。</p></div>`;
+    return frame({ title: "诊疗知识库", back: "/classic", side: `<span class="sub">+16分</span>`, body: `<div class="card"><p>上传历史处方或文献，可提升分身的诊疗能力。</p></div><div class="card">${rows}</div>`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="agent-file-add">上传诊疗知识文件</button></div>` });
+  }
+  function viewAgentAbility() {
+    S.classicTab = "digit";
+    const tab = S.agentTab === "mine" ? "mine" : "recommend";
+    const recommend = [["脾胃病问诊", "围绕胃胀、纳差整理主诉和辨证要点。"], ["妇科调经", "围绕月经后期整理问诊顺序。"], ["不寐调理", "围绕入睡困难整理舌脉和作息。"]];
+    const bodyList = tab === "mine"
+      ? (S.agentAbilities.map((a) => `<div class="card"><div class="between"><b>${esc(a.name)}</b><span class="tag">已开通</span></div><div class="kv"><span>训练难度</span><b>${a.level} / 4</b></div><button class="btn btn-primary" data-act="agent-train" data-name="${esc(a.name)}">前往训练</button></div>`).join("") || `<div class="card empty"><b>还没有开通的能力</b></div>`)
+      : recommend.map(([n, d]) => `<div class="card"><b>${esc(n)}</b><p class="sub">${esc(d)}</p><button class="btn btn-ghost" data-act="agent-use" data-name="${esc(n)}">开通</button></div>`).join("");
+    return frame({ title: "诊疗能力", back: "/classic", body: `<div class="chips">${[["recommend", "推荐能力"], ["mine", "我的能力"]].map(([k, n]) => `<button class="chip${tab === k ? " on" : ""}" data-act="agent-tab" data-k="${k}">${n}</button>`).join("")}</div><div class="card"><p class="sub">先选一个方向，再上传病历，最后做一次模拟问诊。</p></div>${bodyList}`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="agent-ability-open">创建更多诊疗能力</button></div>` });
+  }
   function viewClone() {
     const body = `<div class="stream">${S.ai.msgs.map((m) => `<div class="bubble${m.me ? " me" : ""}">${esc(m.text)}</div>`).join("")}</div>`;
-    const foot = `<div class="composer"><div class="tools"><button class="chip" data-act="ai-quick" data-m="饭后胃胀、舌淡齿痕、大便偏溏，帮我整理辨证要点。">辅助开方</button><button class="chip" data-act="ai-quick" data-m="归脾汤适合什么情况？">经典</button><button class="chip" data-act="ai-quick" data-m="本月问诊和开方有多少？">经营</button></div><div class="between"><textarea data-bind="ai.draft" placeholder="问小家">${esc(S.ai.draft)}</textarea><button class="btn btn-primary" data-act="ai-send">发送</button></div></div>`;
-    return frame({ title: "小家", back: "/mine", body, foot, fill: true });
+    const foot = `<div class="composer"><div class="tools"><button class="chip" data-act="ai-quick" data-m="饭后胃胀、舌淡齿痕、大便偏溏，帮我整理辨证要点。">辅助开方</button><button class="chip" data-act="ai-quick" data-m="归脾汤适合什么情况？">经典</button><button class="chip" data-act="ai-quick" data-m="本月问诊和开方有多少？">经营</button></div><div class="between"><textarea data-bind="ai.draft" placeholder="问数字分身">${esc(S.ai.draft)}</textarea><button class="btn btn-primary" data-act="ai-send">发送</button></div></div>`;
+    return frame({ title: "数字分身", back: S.cloneBack || "/mine", body, foot, fill: true });
   }
   function viewServer() {
     let body = "";
@@ -692,7 +778,7 @@
     const c = S.commons.find((x) => x.id === id);
     if (!c) return frame({ title: "编辑常用方", back: "/rx/common", body: `<div class="empty">没有这张常用方</div>` });
     S.editingCommon = id;
-    return frame({ title: "编辑常用方", back: "/rx/common", side: `<button class="btn btn-text" data-act="leave-common">保存</button>`, body: `<div class="card"><div class="kv"><span>方名</span><b>${esc(c.name)}</b></div><button class="cell" data-act="common-group" data-id="${c.id}"><span>分组</span><b>${esc(c.group || "请选择分组")}</b></button><div class="kv"><span>辨证</span><b>${esc(c.syndrome)}</b></div>${c.herbs.map((h) => `<div class="herb"><b>${esc(h[0])}</b><span>${h[1]}g</span></div>`).join("")}<label class="sub">备注</label><textarea class="control" id="common-note">${esc(c.note || "")}</textarea><p class="note">特殊煎法只在饮片这类可煎的剂型里生效。返回时会询问是否保存。</p></div>` });
+    return frame({ title: "编辑常用方", back: "/rx/common", side: `<button class="btn btn-text" data-act="leave-common">保存</button>`, body: `<div class="card"><div class="kv"><span>方名</span><b>${esc(c.name)}</b></div><button class="cell" data-act="common-group" data-id="${c.id}"><span>分组</span><b>${esc(c.group || "请选择分组")}</b></button><div class="kv"><span>辨证</span><b>${esc(c.syndrome)}</b></div>${c.herbs.map((h) => `<div class="herb"><b>${esc(h[0])}</b><span>${h[1]}g</span></div>`).join("")}<button class="btn btn-primary btn-block" data-act="edit-saved-herbs" data-id="${c.id}">编辑药材</button><label class="sub">备注</label><textarea class="control" id="common-note">${esc(c.note || "")}</textarea><p class="note">特殊煎法只在饮片这类可煎的剂型里生效。返回时会询问是否保存。</p></div>` });
   }
   function viewWest() {
     return frame({ title: "西药开方", back: "/rx", body: `<div class="card"><b>${esc(patient().name)}</b><p class="sub">${esc(patient().disease)} · ${esc(patient().syndrome)}</p><input class="control" data-bind="rx.disease" value="${esc(S.rx.disease)}" style="margin-top:8px"/></div><div class="card"><b>药品</b>${S.west.map((d, i) => `<div class="cell"><div style="flex:1"><b>${esc(d.name)}</b><div class="sub">${esc(d.spec || "")} · ${esc(d.usage)}</div></div><button class="btn btn-text" data-act="west-del" data-i="${i}">删</button></div>`).join("")}<button class="btn btn-ghost btn-block" data-act="west-add">添加药品</button></div><p class="note">所有支付以患者实际支付情况为准。</p>`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="west-send">发送给患者</button></div>` });
@@ -787,7 +873,7 @@
     else if (r.name === "case" && id) html = viewCase(id);
     else if (r.name === "case") html = viewCases();
     else if (r.name === "notify") html = viewNotify();
-    else if (r.name === "classic" && id) html = viewClassicDetail(id);
+    else if (r.name === "classic" && id) html = viewLibDetail(id);
     else if (r.name === "classic") html = viewClassic();
     else if (r.name === "wuyun") html = viewWuyun();
     else if (r.name === "history") html = viewHistory();
@@ -801,6 +887,9 @@
     else if (r.name === "pharmacist") html = viewPharmacist();
     else if (r.name === "report" && id) html = viewReport(id);
     else if (r.name === "report") html = viewReports();
+    else if (r.name === "agent" && id === "social") html = viewAgentSocial();
+    else if (r.name === "agent" && id === "knowledge") html = viewAgentKnowledge();
+    else if (r.name === "agent" && id === "ability") html = viewAgentAbility();
     else if (r.name === "clone") html = viewClone();
     else if (r.name === "server") html = viewServer();
     else if (r.name === "plan" && id === "edit") html = viewPlanEdit();
@@ -872,12 +961,17 @@
     if (raw.dataset.act === "mask") { if (e.target.classList.contains("modal-mask")) { S.modal = null; render(); } return; }
     const act = raw.dataset.act;
     const id = raw.dataset.id;
-    if (act === "close") { S.modal = null; render(); return; }
+    if (act === "close") { if (S.commonDraft && S.commonDraft.fromId) { const c = S.commons.find((x) => x.id === S.commonDraft.fromId); if (c) c.herbs = S.commonDraft.herbs.map((h) => [h[0], h[1]]); } S.herbGram = null; S.modal = null; render(); return; }
     if (act === "toast") { toast(raw.dataset.m || "已记录"); return; }
     if (act === "send-code") { S.login.sent = true; toast("验证码仅作演示"); return; }
     if (act === "login-ok") { if (!S.login.agree) return; S.auth = true; sessionStorage.setItem("zs-m", "1"); go("/studio"); return; }
     if (act === "logout") { S.auth = false; sessionStorage.removeItem("zs-m"); go("/login"); return; }
     if (act === "range") { S.range = raw.dataset.k; render(); return; }
+    if (act === "range-detail") {
+      const s = weekStats();
+      openModal(S.range + "对照", `<p class="sub">前面是${esc(S.range)}，斜线后是${esc(s.prevName)}。</p><div class="kv"><span>患者</span><b>${s.now.patients} / ${s.prev.patients}</b></div><div class="kv"><span>咨询</span><b>${s.now.consult} / ${s.prev.consult}</b></div><div class="kv"><span>开方</span><b>${s.now.solution} / ${s.prev.solution}</b></div>`, `<button class="btn btn-primary btn-block" data-act="close">知道了</button>`);
+      return;
+    }
     if (act === "dismiss-cert") { S.certOn = false; render(); return; }
     if (act === "clone-toggle") { S.cloneOn = !S.cloneOn; toast(S.cloneOn ? "数字分身已开启" : "数字分身已关闭"); return; }
     if (act === "toggle-revisit") { S.returnVisit = !S.returnVisit; toast(S.returnVisit ? "已开启复诊开方" : "已关闭复诊开方"); return; }
@@ -942,7 +1036,9 @@
     }
     if (act === "pick-phrase" || act === "use-phrase") { S.draft = D.phrases[Number(raw.dataset.i)]; S.modal = null; if (act === "pick-phrase") go("/chat/" + S.consultId); else { toast("已插入输入框"); go("/chat/" + S.consultId); } return; }
     if (act === "add-phrase") { D.phrases.push("今晚先按这个方案观察。"); toast("已添加"); return; }
-    if (act === "dose") { const h = S.rx.herbs[Number(raw.dataset.i)]; h.dose = Math.max(1, h.dose + Number(raw.dataset.d)); S.rx.signed = false; render(); return; }
+    if (act === "dose") { const i = Number(raw.dataset.i); const h = S.rx.herbs[i]; if (h) { h.dose = Math.max(1, h.dose + Number(raw.dataset.d)); S.rx.signed = false; } if (S.modal && S.herbGram === i) { openHerbGram(i); return; } render(); return; }
+    if (act === "open-herb-gram") { openHerbGram(Number(raw.dataset.i)); return; }
+    if (act === "herb-gram-save") { S.herbGram = null; S.modal = null; toast("已保存"); return; }
     if (act === "open-dose") { sheetDose(); return; }
     if (act === "dose-field") { const k = raw.dataset.k; const n = Number(S.rx[k]) + Number(raw.dataset.d); S.rx[k] = Math.max(1, Math.min(30, n)); sheetDose(); return; }
     if (act === "open-herb-decoct") { const i = Number(raw.dataset.i); const h = S.rx.herbs[i]; if (!h) return; S.herbEdit = i; openModal(h.name, `<p class="sub">这一味的煎法，患者端会跟着处方一起看到。</p>` + picks(["无", "先煎", "后下", "包煎", "烊化", "冲服", "打碎"], h.decoct || "无", "pick-herb-decoct")); return; }
@@ -1134,6 +1230,7 @@
     if (act === "open-granule") { openModal("颗粒剂量转化", picks(["自动转化", "不转化"], S.rxSet.granule, "pick-granule")); return; }
     if (act === "pick-granule") { S.rxSet.granule = raw.dataset.v; S.modal = null; render(); return; }
     if (act === "common-new") { S.commonDraft = null; go("/rx/new"); return; }
+    if (act === "edit-saved-herbs") { const c = S.commons.find((x) => x.id === raw.dataset.id); if (!c) return; S.editingCommon = c.id; S.commonDraft = { name: c.name, group: c.group || "", syndrome: c.syndrome || "", note: c.note || "", herbs: c.herbs.map((h) => [h[0], h[1]]), fromId: c.id }; openCommonHerbs(); return; }
     if (act === "edit-common-herbs") { syncCommonDraft(); openCommonHerbs(); return; }
     if (act === "common-dose") { const h = S.commonDraft && S.commonDraft.herbs[Number(raw.dataset.i)]; if (h) h[1] = Math.max(1, Number(h[1]) + Number(raw.dataset.d)); openCommonHerbs(); return; }
     if (act === "common-del-herb") { if (S.commonDraft) S.commonDraft.herbs.splice(Number(raw.dataset.i), 1); openCommonHerbs(); return; }
@@ -1221,6 +1318,23 @@
     if (act === "save-case") { if (!S.caseDraft.name) { toast("先写医案名"); return; } S.cases.unshift({ id: "mc" + Date.now(), ...S.caseDraft, patient: patient().name }); S.caseDraft = { name: "", symptom: "", rx: "", summary: "" }; toast("已保存"); return; }
     if (act === "read-all") { S.notices.forEach((n) => { n.read = true; }); render(); return; }
     if (act === "ctype") { S.classicType = raw.dataset.k; render(); return; }
+    if (act === "classic-tab") { S.classicTab = raw.dataset.k; render(); return; }
+    if (act === "agent-assist") { S.agentAssist = !S.agentAssist; if (!S.agentAssist) S.agentAuto = false; toast(S.agentAssist ? "已开启辅助回复" : "已关闭辅助回复"); return; }
+    if (act === "agent-auto") { S.agentAuto = !S.agentAuto; if (S.agentAuto) S.agentAssist = true; toast(S.agentAuto ? "已开启自动回复" : "已关闭自动回复"); return; }
+    if (act === "agent-social") { openModal("社交性格", `<p>社交性格是影响患者是否愿意继续交流的重要因素。得分越高，越容易把问诊进行下去。</p><p class="note">上传聊天记录让分身学习语言习惯。原型不上传文件。</p>`, `<button class="btn btn-primary btn-block" data-act="close">知道了</button>`); return; }
+    if (act === "agent-upload") { go("/agent/knowledge"); return; }
+    if (act === "agent-social-add") { S.agentSocial.unshift({ id: "sf" + Date.now(), name: "问诊会话摘录", time: "2026-12-08" }); toast("已加入一条会话"); return; }
+    if (act === "agent-social-del") { S.agentSocial = S.agentSocial.filter((x) => x.id !== raw.dataset.id); render(); return; }
+    if (act === "agent-parse") { toast(S.agentSocial.length ? "已根据会话整理语言习惯" : "请先上传聊天记录"); return; }
+    if (act === "agent-file-add") { S.agentFiles.unshift({ id: "kf" + Date.now(), name: "脾胃病医案摘录", time: "2026-12-08" }); toast("已加入诊疗知识"); return; }
+    if (act === "agent-file-del") { S.agentFiles = S.agentFiles.filter((x) => x.id !== raw.dataset.id); render(); return; }
+    if (act === "agent-tab") { S.agentTab = raw.dataset.k; render(); return; }
+    if (act === "agent-use") { const name = raw.dataset.name; if (name && !S.agentAbilities.some((a) => a.name === name)) S.agentAbilities.unshift({ id: "ab" + Date.now(), name, level: 1 }); S.agentTab = "mine"; toast("已加入我的能力"); return; }
+    if (act === "agent-ability-open") { openModal("创建诊疗能力", `<input class="control" id="ability-name" placeholder="能力名称，例如失眠问诊"/>`, `<button class="btn btn-primary btn-block" data-act="agent-ability-add">创建</button>`); return; }
+    if (act === "agent-ability-add") { const el = document.getElementById("ability-name"); const name = el ? el.value.trim() : ""; if (!name) { toast("请填写名称"); return; } S.agentAbilities.unshift({ id: "ab" + Date.now(), name, level: 1 }); S.agentTab = "mine"; S.modal = null; toast("已创建"); return; }
+    if (act === "agent-train") { openModal("前往训练", `<p>${esc(raw.dataset.name || "脾胃病问诊")}</p><p class="sub">1. 看一段示例会话</p><p class="sub">2. 对照辨证要点</p><p class="sub">3. 完成一次模拟问诊</p><p class="note">原型不开始真实训练。</p>`, `<button class="btn btn-primary btn-block" data-act="agent-train-yes">记下这次训练</button>`); return; }
+    if (act === "agent-train-yes") { S.modal = null; toast("已记下训练"); return; }
+    if (act === "agent-try") { S.cloneBack = "/classic"; S.classicTab = "digit"; go("/clone"); return; }
     if (act === "classic-rx") { S.rx.note = "参考方剂：" + raw.dataset.name + "。剂量由医师酌定。"; toast("已写入医嘱"); go("/rx/online"); return; }
     if (act === "otab") { S.orderTab = raw.dataset.k; render(); return; }
     if (act === "withdraw") { if (S.wallet < 100) { toast("不足 100"); return; } openModal("提现", `<p>将向招商银行尾号 1024 提现 ¥100。到账时间以银行为准，原型不会真实打款。</p>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="withdraw-yes">确认提现</button>`, "center"); return; }
