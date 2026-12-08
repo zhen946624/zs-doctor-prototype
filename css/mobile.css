@@ -317,8 +317,10 @@ html, body {
 .pills span { background: rgba(255, 255, 255, .8); }
 .qrbtn { box-shadow: 0 6px 16px rgba(176, 132, 72, .08); }
 .stats-card { padding-bottom: 12px; }
-.revisit > b { display: block; font-size: 17px; line-height: 1.3; margin: 0 0 12px; }
-.revisit > label.sub { display: block; margin: 2px 0 0; }
+.card > b { display: block; }
+label.sub { display: block; }
+.revisit > b, .form-sec > b { display: block; font-size: 17px; line-height: 1.3; margin: 0 0 12px; }
+.revisit > label.sub, .form-sec > label.sub { display: block; margin: 2px 0 0; }
 .stats a { color: inherit; text-decoration: none; border-radius: 12px; padding: 6px 0; }
 .stats a:active { background: #fff4e8; }
 .stats b { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 750; color: #2f261f; }
