@@ -81,6 +81,7 @@ a { color: var(--brand-2); text-decoration: none; }
 .note-line { margin-top: 6px; }
 .note { color: #b5a496; font-size: 12px; line-height: 1.6; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rx-tools { margin: 12px 0; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; padding: 8px 0 4px; }
 .stats b { display: block; font-size: 24px; font-family: "Songti SC", "STSong", "SimSun", serif; color: #6b3e22; }
@@ -127,8 +128,11 @@ a { color: var(--brand-2); text-decoration: none; }
 .tag.brand { background: var(--soft); color: var(--brand-2); }
 .cell { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f6efe6; width: 100%; background: transparent; border-left: 0; border-right: 0; border-top: 0; text-align: left; color: inherit; }
 .cell:last-child { border-bottom: 0; }
-.cell > span:not(.pav):not(.avatar):not(.sub) { flex: 1; min-width: 0; }
+.cell > span:not(.pav):not(.avatar):not(.sub):not(.tag):not(.ico) { flex: 1; min-width: 0; }
+.cell > .tag { flex: none; margin-left: auto; white-space: nowrap; }
 .cell > span.sub { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
+.cell > b + span:not(.pav):not(.avatar):not(.sub):not(.tag):not(.ico) { flex: 0 0 auto; margin-left: auto; }
+.cell > span.ico { flex: 0 0 42px; width: 42px; height: 42px; min-width: 42px; }
 .cell > div { min-width: 0; }
 .cell > .pav, .cell > .avatar, .consult-row > .pav {
   flex: 0 0 46px; width: 46px; height: 46px; min-width: 46px; aspect-ratio: 1;
