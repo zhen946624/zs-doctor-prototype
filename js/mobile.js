@@ -16,6 +16,7 @@
     login: { phone: "", code: "", agree: false, sent: false },
     toast: "",
     modal: null,
+    notifySeen: false,
     range: "本周",
     certOn: true,
     cloneOn: true,
@@ -31,7 +32,7 @@
       perDay: 1, times: 2, days: 7, fee: 0, visible: "皆可见", revisit: "药用完当天",
       note: "忌生冷油腻，饭后温服。", herbs: blankHerbs(), herbQ: "", signed: false
     },
-    rxSet: { usageReady: false, pharmacy: "cd", fee: 0, revisit: "药用完当天", visible: "皆可见", priceMode: "默认药价", granule: "自动转化", lockPharmacy: false },
+    rxSet: { usageReady: false, pharmacy: "cd", fee: 0, revisit: "药用完当天", visible: "皆可见", priceMode: "默认药价", granule: "自动转化", lockPharmacy: false, decoctAllow: true, decoctMl: 150, priceTier: "默认价（86折）", serviceFee: 3 },
     studioSet: { freeConsult: false, qr: true, advance: false, autoReply: true, quiet: "22:00-07:00", gift: true, giftFee: false },
     inquirySet: { textFee: 0, textCap: "不限", videoFee: 20, videoCap: "不限", revisitOff: "减10元", newOff: "首诊免费", minutes: 15 },
     articles: D.articles.map((a) => ({ ...a })),
@@ -110,11 +111,22 @@
     return S.rx.herbs.filter((h) => { const item = D.catalog.find((c) => c.name === h.name); return item && item.limit && h.dose > item.limit; });
   }
   function waitCount() { return S.patients.filter((p) => p.status === "待接诊" || p.flag === "reply").length; }
-  function openModal(title, body, footer) { S.modal = { title, body, footer: footer || "" }; render(); }
+  function openModal(title, body, footer, kind) {
+    S.modal = { title, body, footer: footer || "", kind: kind === true || kind === "center" ? "center" : "sheet" };
+    render();
+  }
+  function picks(list, current, act) {
+    return `<div class="picks">${list.map((n) => `<button class="pick${String(n) === String(current) ? " on" : ""}" data-act="${act}" data-v="${esc(String(n))}"><span>${esc(String(n))}</span>${String(n) === String(current) ? "<i>已选</i>" : ""}</button>`).join("")}</div>`;
+  }
+  function sheetUsage() {
+    const s = S.rxSet;
+    openModal("默认用法设置", `<div class="between sheet-line"><span>患者可更改煎药方式</span><button class="switch${s.decoctAllow ? " on" : ""}" data-act="toggle-decoct">${s.decoctAllow ? "允许" : "不允许"}</button></div><p class="sub">成人默认代煎液规格</p><div class="choice">${[80, 100, 150, 200].map((n) => `<button class="btn btn-ghost${Number(s.decoctMl) === n ? " on" : ""}" data-act="set-ml" data-n="${n}">${n}ml/包</button>`).join("")}</div>`);
+  }
   function overlay() {
     const t = S.toast ? `<div class="app-toast">${esc(S.toast)}</div>` : "";
     if (!S.modal) return t;
-    return `${t}<div class="modal-mask" data-act="mask"><div class="sheet" data-stop><header><span>${esc(S.modal.title)}</span><button class="x" data-act="close">×</button></header><div class="body">${S.modal.body}</div>${S.modal.footer ? `<footer>${S.modal.footer}</footer>` : ""}</div></div>`;
+    const center = S.modal.kind === "center";
+    return `${t}<div class="modal-mask${center ? " center" : ""}" data-act="mask"><div class="${center ? "dialog" : "sheet"}" data-stop><header><span>${esc(S.modal.title)}</span><button class="x" data-act="close">×</button></header><div class="body">${S.modal.body}</div>${S.modal.footer ? `<footer>${S.modal.footer}</footer>` : ""}</div></div>`;
   }
   function tabSvg(kind) {
     const open = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
@@ -207,11 +219,11 @@
     const sug = (S.rx.herbQ || "").trim();
     const hits = sug ? D.catalog.filter((c) => c.name.includes(sug)).slice(0, 5) : [];
     const cost = herbCost();
-    const body = `<div class="card"><div class="between"><b>${esc(p.name)}</b><a href="#/patient">更换</a></div><p class="sub">${esc(p.gender)} · ${p.age}岁 · ${esc(p.phone)}</p><input class="control" data-bind="rx.disease" value="${esc(S.rx.disease)}" style="margin:8px 0"/><input class="control" data-bind="rx.syndrome" value="${esc(S.rx.syndrome)}"/></div><div class="card"><div class="sub">剂型和药房</div><select class="control" data-bind="rx.form" data-render="1" style="margin:8px 0">${D.forms.map((f) => `<option ${S.rx.form === f ? "selected" : ""}>${f}</option>`).join("")}</select><select class="control" data-bind="rx.pharmacy" data-render="1">${D.pharmacies.map((x) => `<option value="${x.id}" ${S.rx.pharmacy === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select><p class="sub">${esc(ph.ship)} · ${ph.decoct ? "可代煎" : "不代煎"}</p></div><div class="card"><div class="between"><b>Rp ${S.rx.herbs.length} 味</b><a href="#/rx/common">常用方</a></div>${S.rx.herbs.map((h, i) => `<div class="herb"><b>${esc(h.name)}</b><span class="stepper"><button data-act="dose" data-i="${i}" data-d="-1">−</button>${h.dose}g<button data-act="dose" data-i="${i}" data-d="1">+</button></span><button class="btn btn-text" data-act="del-herb" data-i="${i}">删</button></div>`).join("")}<div class="field"><input class="control" data-bind="rx.herbQ" data-render="1" placeholder="输入药材" value="${esc(S.rx.herbQ)}"/></div><div class="row">${hits.map((c) => `<button class="btn btn-ghost" data-act="pick-herb" data-name="${esc(c.name)}">${esc(c.name)}</button>`).join("")}</div></div><div class="card"><div class="row"><button class="btn btn-ghost${S.rx.usage === "内服" ? " on" : ""}" data-act="usage" data-v="内服">内服</button><button class="btn btn-ghost${S.rx.usage === "外用" ? " on" : ""}" data-act="usage" data-v="外用">外用</button><button class="btn btn-ghost${S.rx.decoct === "代煎" ? " on" : ""}" data-act="decoct" data-v="代煎">代煎</button><button class="btn btn-ghost${S.rx.decoct === "自煎" ? " on" : ""}" data-act="decoct" data-v="自煎">自煎</button></div><div class="kv"><span>每日帖 / 分次 / 天数</span><b>${S.rx.perDay} / ${S.rx.times} / ${S.rx.days}</b></div><button class="cell" data-act="open-fee"><span>诊金</span><b>${S.rx.fee ? "¥" + S.rx.fee : "免费"}</b></button><div class="kv"><span>患者查看</span><b>${esc(S.rx.visible)}</b></div><div class="kv"><span>复诊随访</span><b>${esc(S.rx.revisit)}</b></div><label class="sub">医嘱</label><textarea class="control" data-bind="rx.note">${esc(S.rx.note)}</textarea><div class="kv"><span>药材费用</span><b>¥${cost.toFixed(0)}</b></div><p class="note">桃仁超过 10g、细辛超过 3g、附片超过 15g，需要签字后才能发出。</p></div>`;
+    const body = `<div class="card"><div class="between"><b>${esc(p.name)}</b><a href="#/patient">更换</a></div><p class="sub">${esc(p.gender)} · ${p.age}岁 · ${esc(p.phone)}</p><input class="control" data-bind="rx.disease" value="${esc(S.rx.disease)}" style="margin:8px 0"/><input class="control" data-bind="rx.syndrome" value="${esc(S.rx.syndrome)}"/></div><div class="card"><div class="sub">剂型和药房</div><select class="control" data-bind="rx.form" data-render="1" style="margin:8px 0">${D.forms.map((f) => `<option ${S.rx.form === f ? "selected" : ""}>${f}</option>`).join("")}</select><select class="control" data-bind="rx.pharmacy" data-render="1">${D.pharmacies.map((x) => `<option value="${x.id}" ${S.rx.pharmacy === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select><p class="sub">${esc(ph.ship)} · ${ph.decoct ? "可代煎" : "不代煎"}</p></div><div class="card"><div class="between"><b>Rp ${S.rx.herbs.length} 味</b><a href="#/rx/common">常用方</a></div>${S.rx.herbs.map((h, i) => `<div class="herb"><b>${esc(h.name)}</b><span class="stepper"><button data-act="dose" data-i="${i}" data-d="-1">−</button>${h.dose}g<button data-act="dose" data-i="${i}" data-d="1">+</button></span><button class="btn btn-text" data-act="del-herb" data-i="${i}">删</button></div>`).join("")}<div class="field"><input class="control" data-bind="rx.herbQ" data-render="1" placeholder="输入药材" value="${esc(S.rx.herbQ)}"/></div><div class="row">${hits.map((c) => `<button class="btn btn-ghost" data-act="pick-herb" data-name="${esc(c.name)}">${esc(c.name)}</button>`).join("")}</div></div><div class="card"><div class="row"><button class="btn btn-ghost${S.rx.usage === "内服" ? " on" : ""}" data-act="usage" data-v="内服">内服</button><button class="btn btn-ghost${S.rx.usage === "外用" ? " on" : ""}" data-act="usage" data-v="外用">外用</button><button class="btn btn-ghost${S.rx.decoct === "代煎" ? " on" : ""}" data-act="decoct" data-v="代煎">代煎</button><button class="btn btn-ghost${S.rx.decoct === "自煎" ? " on" : ""}" data-act="decoct" data-v="自煎">自煎</button></div><div class="kv"><span>每日帖 / 分次 / 天数</span><b>${S.rx.perDay} / ${S.rx.times} / ${S.rx.days}</b></div><button class="cell" data-act="open-fee"><span>诊金</span><b>${S.rx.fee ? "¥" + S.rx.fee : "免费"}</b></button><button class="cell" data-act="open-visible"><span>患者在线查看</span><b>${esc(S.rx.visible)}</b></button><button class="cell" data-act="open-follow"><span>复诊及随访</span><b>${esc(S.rx.revisit)}</b></button><button class="cell" data-act="open-price"><span>其他设置</span><b>${esc(S.rxSet.priceTier)}</b></button><button class="cell" data-act="open-service"><span>诊后服务</span><b>¥${S.rxSet.serviceFee}</b></button><button class="cell" data-act="open-ship"><span>配送安排</span><b>查看</b></button><label class="sub">医嘱</label><textarea class="control" data-bind="rx.note">${esc(S.rx.note)}</textarea><div class="kv"><span>药材费用</span><b>¥${cost.toFixed(0)}</b></div><p class="note">桃仁超过 10g、细辛超过 3g、附片超过 15g，需要签字后才能发出。</p></div>`;
     return frame({ title: "线上开方", back: "/rx", side: `<button class="btn btn-text" data-act="clear-herbs">清空</button>`, body, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="send-rx">确认并发送给患者</button></div>` });
   }
   function viewPhoto() {
-    const body = `<div class="card"><b>拍方三步</b><p class="sub">1. 上传处方照片。2. 药房划价后用消息提醒。3. 确认后再发给患者。</p><div class="card" style="text-align:center;background:#fffaf5">${S.photo.ready ? "<b>已选择处方照片</b>" : "<b>点击拍方</b><p class=\"sub\">需包含姓名、性别、年龄、辨病辨证、药方和用法。</p>"}<button class="btn btn-primary" data-act="photo-upload">${S.photo.ready ? "重新选择" : "选择照片"}</button></div><p class="sub">患者 ${esc(patient().name)} · 药房 ${esc(pharmacy().name)}</p><textarea class="control" data-bind="photo.remark" placeholder="备注">${esc(S.photo.remark)}</textarea><p class="note">生成时间每日 10:00–21:00。一次照片只支持一个处方类型。</p></div>`;
+    const body = `<div class="card"><b>拍方三步</b><p class="sub">1. 上传处方照片。2. 药房划价后用消息提醒。3. 确认后再发给患者。</p><div class="shot">${S.photo.ready ? "<b>已选择处方照片</b>" : "<b>点击拍方</b><p class=\"sub\">需包含姓名、性别、年龄、辨病辨证、药方和用法。</p>"}<button class="btn btn-primary" data-act="photo-upload">${S.photo.ready ? "重新选择" : "选择照片"}</button></div><p class="sub">患者 ${esc(patient().name)} · 药房 ${esc(pharmacy().name)}</p><textarea class="control" data-bind="photo.remark" placeholder="备注">${esc(S.photo.remark)}</textarea><button class="cell" data-act="open-fee"><span>诊金</span><b>${S.rx.fee ? "¥" + S.rx.fee : "免费"}</b></button><button class="cell" data-act="open-visible"><span>患者在线查看</span><b>${esc(S.rx.visible)}</b></button><button class="cell" data-act="open-other"><span>其他设置</span><b>${esc(S.rxSet.priceMode)}</b></button><button class="cell" data-act="open-ship"><span>配送安排</span><b>查看</b></button><p class="note">生成时间每日 10:00–21:00。一次照片只支持一个处方类型。</p></div>`;
     return frame({ title: "拍方", back: "/rx", body, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="photo-send">发送给药房划价</button></div>` });
   }
   function viewFace() {
@@ -224,22 +236,29 @@
     return frame({ title: m.name, back: "/protocol", body: `<div class="card"><span class="tag brand">${esc(m.group)}</span><p>${esc(m.fit)}</p><div class="kv"><span>组方思路</span><b>${esc(m.idea)}</b></div><p class="note">购药前不展示克数。直接开方后剂量仍由你确认。</p><div class="row"><button class="btn btn-primary" data-act="use-protocol" data-id="${m.id}">直接开方</button><button class="btn btn-ghost" data-act="poster" data-id="${m.id}">生成海报</button></div></div>` });
   }
   function viewCommon() {
-    return frame({ title: "常用方", back: "/rx", body: `<div class="card"><button class="btn btn-primary btn-block" data-act="save-common">把当前处方存为常用方</button>${S.commons.map((c) => `<div class="cell"><div style="flex:1"><b>${esc(c.name)}</b><div class="sub">${c.herbs.map((h) => h[0] + h[1] + "g").join(" ")}</div></div><button class="btn btn-ghost" data-act="use-common" data-id="${c.id}">调用</button></div>`).join("")}</div>` });
+    return frame({ title: "常用方", back: "/rx", side: `<button class="btn btn-text" data-act="leave-common">完成</button>`, body: `<div class="card"><button class="btn btn-primary btn-block" data-act="save-common">把当前处方存为常用方</button>${S.commons.map((c) => `<div class="cell"><div style="flex:1"><b>${esc(c.name)}</b><div class="sub">${c.herbs.map((h) => h[0] + h[1] + "g").join(" ")}</div></div><button class="btn btn-ghost" data-act="use-common" data-id="${c.id}">调用</button></div>`).join("")}</div>` });
   }
   function viewRxSettings() {
     const s = S.rxSet;
     const rows = [
-      ["饮片默认用法", s.usageReady ? "已记住" : "未设置", "set-usage"],
+      ["饮片默认用法", s.usageReady ? s.decoctMl + "ml/包" : "未设置", "set-usage"],
       ["默认药房", (D.pharmacies.find((x) => x.id === s.pharmacy) || D.pharmacies[0]).name, "set-pharmacy"],
       ["默认诊金", s.fee ? "¥" + s.fee : "免费", "set-fee-default"],
-      ["随访时间", s.revisit, "cycle-revisit"],
-      ["患者查看", s.visible, "cycle-visible"],
-      ["颗粒剂量", s.granule, "cycle-granule"]
+      ["随访时间", s.revisit, "open-follow"],
+      ["患者查看", s.visible, "open-visible"],
+      ["默认药价", s.priceTier, "open-price"],
+      ["颗粒剂量", s.granule, "open-granule"]
     ];
     return frame({ title: "开方设置", back: "/rx", body: `<div class="card">${rows.map(([k, v, act]) => `<button class="cell" data-act="${act}"><span>${k}</span><b>${esc(v)}</b></button>`).join("")}<div class="kv"><span>锁定患者购药药房</span><button class="btn btn-ghost${s.lockPharmacy ? " on" : ""}" data-act="lock-pharmacy">${s.lockPharmacy ? "开" : "关"}</button></div></div>` });
   }
 
   function viewPatients() {
+    if (!S.notifySeen) {
+      S.notifySeen = true;
+      setTimeout(() => {
+        if (!S.modal) openModal("请开启消息通知", `<p>第一时间收到患者发给你的消息。</p><div class="between sheet-line"><span>允许通知</span><span class="switch on">允许</span></div>`, `<button class="btn btn-primary btn-block" data-act="allow-notify">立即开启</button>`, "center");
+      }, 40);
+    }
     const q = S.patientQ.trim();
     const list = S.patients.filter((p) => !q || (p.name + p.phone).includes(q));
     return frame({ title: "全部患者", back: "/studio", side: `<a href="#/patient/tags">签</a>`, body: `<input class="control" data-bind="patientQ" data-render="1" placeholder="搜索患者" value="${esc(S.patientQ)}"/><div class="card"><a class="cell" href="#/patient/add"><b>手机号录入患者</b></a><a class="cell" href="#/patient/tags"><b>患者标签 / 分组</b></a></div><div class="card">${list.map((p) => `<a class="cell" href="#/patient/${p.id}"><span class="pav">${esc(p.name.slice(0, 1))}</span><div style="flex:1"><b>${esc(p.name)}</b> <span class="sub">${esc(p.gender)} ${p.age}岁</span><div class="sub">${esc(p.phone)} · ${esc(p.source)}</div></div></a>`).join("")}</div>` });
@@ -366,7 +385,7 @@
     return frame({ title: "膏方节", back: "/studio", body: `<a class="banner" href="#/protocol"><b>膏方节</b><span>把合适的膏方分享给正在调理的患者</span></a><div class="row"><button class="btn btn-primary" data-act="toast" data-m="已记下，助理会联系你">联系助理</button><button class="btn btn-ghost" data-act="toast" data-m="分享海报已生成">分享给患者</button></div>` });
   }
   function viewQr() {
-    return frame({ title: "工作室码", back: "/studio", body: `<div class="card" style="text-align:center"><div class="mark">码</div><b>${esc(D.doctor.name)}的工作室</b><p class="sub">患者扫码关注后进入问诊。原型不生成真实二维码。</p></div>` });
+    return frame({ title: "工作室名片", back: "/studio", body: `<div class="namecard"><div class="namecard-top">欢迎关注我的中医工作室</div><div class="namecard-body"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><b>${esc(D.doctor.name)}</b><div class="qrbox" aria-hidden="true"></div><p class="sub">扫码关注后进入问诊。原型不生成真实二维码。</p></div></div><div class="share-row"><button data-act="share-card" data-m="分享到微信">微信</button><button data-act="share-card" data-m="分享到朋友圈">朋友圈</button><button data-act="share-card" data-m="保存到相册">保存</button></div>` });
   }
 
   function render() {
@@ -438,7 +457,7 @@
     const p = patient();
     const over = overLimit();
     if (over.length && !S.rx.signed) {
-      openModal("特殊药材签字", `<p>以下剂量已超过药典建议：</p><p style="color:var(--danger)">${over.map((h) => esc(h.name) + " " + h.dose + "g").join("、")}</p><label class="agree"><input type="checkbox" id="sign-box"/>我确认以上药材无需修改</label>`, `<button class="btn btn-ghost" data-act="close">修改药材</button><button class="btn btn-primary" data-act="confirm-sign">确认开方</button>`);
+      openModal("特殊药材签字确认", `<p>以下药材剂量已超过药典建议：</p><p class="danger-line">${over.map((h) => esc(h.name) + " " + h.dose + "g").join("、")}</p><label class="agree"><input type="checkbox" id="sign-box"/>我确认以上药材无需修改</label><p class="note">勾选后即可按此开方。</p><p class="note" id="sign-hint"></p>`, `<button class="btn btn-ghost" data-act="close">修改药材</button><button class="btn btn-primary" data-act="confirm-sign">确认开方</button>`, "center");
       return;
     }
     S.prescriptions.unshift({ id: "rx" + Date.now(), patient: p.name, disease: S.rx.disease, syndrome: S.rx.syndrome, form: S.rx.form, pharmacy: pharmacy().name, status: "待审方", fee: Number(S.rx.fee) || 0, drug: Math.round(herbCost()), time: "刚刚", herbs: S.rx.herbs.map((h) => h.name + h.dose + "g").join(" ") });
@@ -475,12 +494,14 @@
     }
     if (act === "cpick") { S.consultId = id; S.rx.patientId = id; patient(id).unread = false; go("/chat/" + id); return; }
     if (act === "accept") { const p = patient(id || S.consultId); p.status = "问诊中"; p.flag = "reply"; toast("已接诊"); go("/chat/" + p.id); return; }
-    if (act === "end-consult") { patient(S.consultId).status = "已结束"; patient(S.consultId).flag = "done"; toast("问诊已结束"); return; }
+    if (act === "end-consult") { openModal("结束问诊", `<p>结束后，患者不能在这次会话里继续追问。</p>`, `<button class="btn btn-ghost" data-act="close">再看看</button><button class="btn btn-primary" data-act="end-yes">结束</button>`, "center"); return; }
+    if (act === "end-yes") { patient(S.consultId).status = "已结束"; patient(S.consultId).flag = "done"; S.modal = null; toast("问诊已结束"); return; }
+    if (act === "call-go") { const k = raw.dataset.k; S.modal = null; toast(k === "video" ? "已发起视频（原型不接通）" : "已发起电话（原型不接通）"); return; }
     if (act === "send-msg") { const text = (S.draft || "").trim(); if (!text) { toast("先写一句"); return; } pushMsg(text); S.draft = ""; render(); return; }
     if (act === "ctool") {
       const k = raw.dataset.k;
       if (k === "inquiry") { pushMsg("已发送问诊单"); toast("已发到会话"); return; }
-      if (k === "phone" || k === "video") { toast(k === "phone" ? "已发起电话（原型不接通）" : "已发起视频（原型不接通）"); return; }
+      if (k === "phone" || k === "video") { openModal(k === "phone" ? "电话问诊" : "视频问诊", `<p>向 ${esc(patient().name)} 发起${k === "phone" ? "电话" : "视频"}。原型不会真正接通。</p>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="call-go" data-k="${k}">发起</button>`, "center"); return; }
       if (k === "follow") { go("/follow"); return; }
       if (k === "phrase") { openModal("常用语", D.phrases.map((p, i) => `<button class="cell" data-act="pick-phrase" data-i="${i}">${esc(p)}</button>`).join("")); return; }
       if (k === "tcm") { go("/rx/online"); return; }
@@ -502,26 +523,46 @@
     }
     if (act === "usage") { S.rx.usage = raw.dataset.v; render(); return; }
     if (act === "decoct") { S.rx.decoct = raw.dataset.v; render(); return; }
-    if (act === "clear-herbs") { S.rx.herbs = []; render(); return; }
+    if (act === "clear-herbs") { openModal("清空处方", `<p>药材和医嘱会清掉，患者和辨病保留。</p>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="clear-yes">清空</button>`, "center"); return; }
+    if (act === "clear-yes") { S.rx.herbs = []; S.rx.note = ""; S.modal = null; render(); return; }
     if (act === "open-fee") { openModal("诊金", `<div class="fee-grid">${[0, 50, 100, 200].map((n) => `<button class="btn btn-ghost${Number(S.rx.fee) === n ? " on" : ""}" data-act="set-fee" data-n="${n}">${n ? "¥" + n : "免费"}</button>`).join("")}</div><div class="field" style="margin-top:8px"><input id="fee-custom" class="control" placeholder="自定义"/><button class="btn btn-primary" data-act="set-fee-custom">确定</button></div>`); return; }
-    if (act === "set-fee") { S.rx.fee = Number(raw.dataset.n); S.modal = null; render(); return; }
+    if (act === "set-fee") { S.rx.fee = Number(raw.dataset.n); S.rxSet.fee = S.rx.fee; S.modal = null; render(); return; }
     if (act === "set-fee-custom") { const v = Number(document.getElementById("fee-custom").value); if (Number.isNaN(v)) { toast("请输入数字"); return; } S.rx.fee = v; S.modal = null; render(); return; }
     if (act === "send-rx") { sendRx(); return; }
-    if (act === "confirm-sign") { const box = document.getElementById("sign-box"); if (!box || !box.checked) { toast("请先勾选确认"); return; } S.rx.signed = true; S.modal = null; sendRx(); return; }
+    if (act === "confirm-sign") { const box = document.getElementById("sign-box"); if (!box || !box.checked) { const hint = document.getElementById("sign-hint"); if (hint) hint.textContent = "请先勾选确认"; return; } S.rx.signed = true; S.modal = null; sendRx(); return; }
     if (act === "rx-for") { S.rx.patientId = id; S.consultId = id; const p = patient(id); S.rx.disease = p.disease; S.rx.syndrome = p.syndrome; go("/rx/online"); return; }
     if (act === "rx-by-name") { const p = S.patients.find((x) => x.name === raw.dataset.name); if (!p) { toast("不在患者列表"); return; } S.rx.patientId = p.id; go("/rx/online"); return; }
     if (act === "use-common") { const c = S.commons.find((x) => x.id === id); S.rx.herbs = c.herbs.map(([name, dose]) => ({ name, dose, decoct: "" })); S.rx.disease = c.disease; S.rx.syndrome = c.syndrome; toast("已调用"); go("/rx/online"); return; }
     if (act === "save-common") { if (!S.rx.herbs.length) { toast("处方是空的"); return; } S.commons.unshift({ id: "c" + Date.now(), name: S.rx.disease + "常用方", disease: S.rx.disease, syndrome: S.rx.syndrome, herbs: S.rx.herbs.map((h) => [h.name, h.dose]) }); toast("已保存"); return; }
     if (act === "use-protocol") { const m = D.protocols.find((x) => x.id === id); S.rx.form = "膏方"; S.rx.disease = m.group; S.rx.syndrome = m.name; S.rx.note = m.fit; toast("请确认剂量"); go("/rx/online"); return; }
-    if (act === "poster") { const m = D.protocols.find((x) => x.id === id); openModal("海报", `<div class="card"><b>${esc(m.name)}</b><p>${esc(m.fit)}</p><p class="sub">${esc(D.doctor.name)} · ${esc(D.doctor.org)}</p></div>`, `<button class="btn btn-primary" data-act="toast" data-m="海报已保存（原型）">保存</button>`); return; }
+    if (act === "poster") { const m = D.protocols.find((x) => x.id === id); openModal("分享海报", `<div class="namecard"><div class="namecard-top">${esc(m.name)}</div><div class="namecard-body"><b>${esc(D.doctor.name)}</b><p>${esc(m.fit)}</p><p class="sub">${esc(D.doctor.org)}</p></div></div>`, `<button class="btn btn-ghost" data-act="close">关闭</button><button class="btn btn-primary" data-act="toast" data-m="海报已保存（原型）">保存</button>`, "center"); return; }
     if (act === "photo-upload") { S.photo.ready = true; toast("已选择照片"); return; }
     if (act === "photo-send") { if (!S.photo.ready) { toast("请先选择照片"); return; } S.orders.unshift({ id: "o" + Date.now(), no: "PF" + String(Date.now()).slice(-6), patient: patient().name, kind: "拍方", amount: 0, status: "待划价", time: "刚刚", pay: "待支付" }); S.notices.unshift({ id: "n" + Date.now(), kind: "工作室", title: "拍照开方已提交", body: "请在 48 小时内确认电子处方。", time: "刚刚", read: false }); toast("已交给药房划价"); go("/notify"); return; }
-    if (act === "set-usage") { S.rxSet.usageReady = true; toast("已记住当前用法"); return; }
-    if (act === "set-pharmacy") { const ids = D.pharmacies.map((x) => x.id); S.rxSet.pharmacy = ids[(ids.indexOf(S.rxSet.pharmacy) + 1) % ids.length]; render(); return; }
-    if (act === "set-fee-default") { S.rxSet.fee = S.rxSet.fee === 0 ? 50 : 0; S.rx.fee = S.rxSet.fee; render(); return; }
-    if (act === "cycle-revisit") { const a = ["药用完当天", "3天后", "7天后", "不随访"]; S.rxSet.revisit = a[(a.indexOf(S.rxSet.revisit) + 1) % a.length]; S.rx.revisit = S.rxSet.revisit; render(); return; }
-    if (act === "cycle-visible") { const a = ["皆可见", "仅购药后", "隐藏药名"]; S.rxSet.visible = a[(a.indexOf(S.rxSet.visible) + 1) % a.length]; S.rx.visible = S.rxSet.visible; render(); return; }
-    if (act === "cycle-granule") { S.rxSet.granule = S.rxSet.granule === "自动转化" ? "不转化" : "自动转化"; render(); return; }
+    if (act === "set-usage") { sheetUsage(); return; }
+    if (act === "toggle-decoct") { S.rxSet.decoctAllow = !S.rxSet.decoctAllow; S.rxSet.usageReady = true; sheetUsage(); return; }
+    if (act === "set-ml") { S.rxSet.decoctMl = Number(raw.dataset.n); S.rxSet.usageReady = true; sheetUsage(); return; }
+    if (act === "set-pharmacy") { const cur = (D.pharmacies.find((x) => x.id === S.rxSet.pharmacy) || D.pharmacies[0]).name; openModal("选择药房", picks(D.pharmacies.map((x) => x.name), cur, "pick-pharm")); return; }
+    if (act === "pick-pharm") { const hit = D.pharmacies.find((x) => x.name === raw.dataset.v); if (hit) { S.rxSet.pharmacy = hit.id; S.rx.pharmacy = hit.id; } S.modal = null; render(); return; }
+    if (act === "set-fee-default") { openModal("默认诊金", `<div class="fee-grid">${[0, 50, 100, 200].map((n) => `<button class="btn btn-ghost${Number(S.rxSet.fee) === n ? " on" : ""}" data-act="set-fee-base" data-n="${n}">${n ? "¥" + n : "免费"}</button>`).join("")}</div>`); return; }
+    if (act === "set-fee-base") { S.rxSet.fee = Number(raw.dataset.n); S.rx.fee = S.rxSet.fee; S.modal = null; render(); return; }
+    if (act === "open-follow") { openModal("自动随访", `<p class="sub">用药完当天 = 患者收到药后，再加上服药天数。</p>` + picks(["用药完当天", "用药完前1天", "用药完前2天", "用药完前7天"], S.rx.revisit, "pick-revisit")); return; }
+    if (act === "pick-revisit") { S.rx.revisit = raw.dataset.v; S.rxSet.revisit = raw.dataset.v; S.modal = null; render(); return; }
+    if (act === "open-visible") { openModal("患者在线查看处方", picks(["皆可见", "仅购药后可见", "购药前隐藏药名"], S.rx.visible, "pick-visible")); return; }
+    if (act === "pick-visible") { S.rx.visible = raw.dataset.v; S.rxSet.visible = raw.dataset.v; S.modal = null; render(); return; }
+    if (act === "open-price") { openModal("药价", picks(["亲友价（65折）", "帮扶价（74折）", "默认价（86折）", "调节价（92折）", "原价"], S.rxSet.priceTier, "pick-tier")); return; }
+    if (act === "pick-tier") { S.rxSet.priceTier = raw.dataset.v; S.modal = null; render(); return; }
+    if (act === "open-other") { openModal("其他设置", picks(["亲友药价", "帮扶药价", "默认药价"], S.rxSet.priceMode, "pick-mode")); return; }
+    if (act === "pick-mode") { S.rxSet.priceMode = raw.dataset.v; S.modal = null; render(); return; }
+    if (act === "open-service") { openModal("诊后服务", `<p class="sub">按当前药价档，选择本次诊后服务费。</p><div class="choice">${[1, 2, 3, 4, 5].map((n) => `<button class="btn btn-ghost${S.rxSet.serviceFee === n ? " on" : ""}" data-act="set-service" data-n="${n}">¥${n}</button>`).join("")}</div>`, `<button class="btn btn-primary btn-block" data-act="close">保存</button>`); return; }
+    if (act === "set-service") { S.rxSet.serviceFee = Number(raw.dataset.n); openModal("诊后服务", `<p class="sub">按当前药价档，选择本次诊后服务费。</p><div class="choice">${[1, 2, 3, 4, 5].map((n) => `<button class="btn btn-ghost${S.rxSet.serviceFee === n ? " on" : ""}" data-act="set-service" data-n="${n}">¥${n}</button>`).join("")}</div>`, `<button class="btn btn-primary btn-block" data-act="close">保存</button>`); return; }
+    if (act === "open-ship") { openModal("查看配送安排", `<p>饮片：15:00 前订单，当日发出。</p><p>代煎：15:00 前订单，当日熬制发出。</p><p class="note">节假日顺延。原型不查询真实物流。</p>`, `<button class="btn btn-primary btn-block" data-act="close">知道了</button>`, "center"); return; }
+    if (act === "open-granule") { openModal("颗粒剂量转化", picks(["自动转化", "不转化"], S.rxSet.granule, "pick-granule")); return; }
+    if (act === "pick-granule") { S.rxSet.granule = raw.dataset.v; S.modal = null; render(); return; }
+    if (act === "leave-common") { openModal("提示", `<p>保存本次修改内容？</p>`, `<button class="btn btn-ghost" data-act="discard-edit">不保存</button><button class="btn btn-primary" data-act="keep-edit">保存</button>`, "center"); return; }
+    if (act === "discard-edit") { S.modal = null; go("/rx"); return; }
+    if (act === "keep-edit") { if (S.rx.herbs.length) S.commons.unshift({ id: "c" + Date.now(), name: S.rx.disease + "常用方", disease: S.rx.disease, syndrome: S.rx.syndrome, herbs: S.rx.herbs.map((h) => [h.name, h.dose]) }); S.modal = null; toast("已保存"); go("/rx"); return; }
+    if (act === "allow-notify") { S.modal = null; toast("已开启消息通知"); return; }
+    if (act === "share-card") { openModal(raw.dataset.m || "分享", `<p class="sub">${esc(D.doctor.name)}的工作室名片已准备好。原型不会唤起微信。</p>`, `<button class="btn btn-primary btn-block" data-act="close">知道了</button>`, "center"); return; }
     if (act === "lock-pharmacy") { S.rxSet.lockPharmacy = !S.rxSet.lockPharmacy; render(); return; }
     if (act === "add-patient") {
       const name = document.getElementById("np-name").value.trim();
@@ -529,9 +570,9 @@
       const p = { id: "p" + Date.now(), name, gender: document.getElementById("np-gender").value, age: Number(document.getElementById("np-age").value) || 30, phone: document.getElementById("np-phone").value.trim() || "未填写", complaint: "面对面新患者", disease: "待辨病", syndrome: "待辨证", tags: ["初诊"], source: "手机号录入", channel: "桐君堂", type: "面对面", status: "问诊中", pay: "已支付", flag: "rx", unread: false, marked: false, left: "" };
       S.patients.unshift(p); S.rx.patientId = p.id; toast("已录入"); go("/rx/online"); return;
     }
-    if (act === "ask-tag") { openModal("新建标签", `<input class="control" id="tag-name" placeholder="标签名"/>`, `<button class="btn btn-primary" data-act="save-tag">确定</button>`); return; }
+    if (act === "ask-tag") { openModal("新建标签", `<input class="control" id="tag-name" placeholder="标签名"/>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="save-tag">确定</button>`, "center"); return; }
     if (act === "save-tag") { const name = document.getElementById("tag-name").value.trim(); if (name && !S.tags.includes(name)) S.tags.push(name); S.modal = null; render(); return; }
-    if (act === "ask-group") { openModal("添加分组", `<input class="control" id="group-name" placeholder="分组名"/>`, `<button class="btn btn-primary" data-act="save-group">确定</button>`); return; }
+    if (act === "ask-group") { openModal("添加分组", `<input class="control" id="group-name" placeholder="请输入分组名称"/>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="save-group">确定</button>`, "center"); return; }
     if (act === "save-group") { const name = document.getElementById("group-name").value.trim(); if (name) S.groups.push(name); S.modal = null; render(); return; }
     if (act === "toggle-tag") { const p = patient(id); const t = raw.dataset.tag; p.tags = p.tags.includes(t) ? p.tags.filter((x) => x !== t) : p.tags.concat(t); render(); return; }
     if (act === "follow-day") { S.followDay = Number(raw.dataset.d); render(); return; }
@@ -592,7 +633,7 @@
     setPath(el.dataset.bind, el.type === "checkbox" ? el.checked : el.value, false);
     render();
   });
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => { S.modal = null; render(); });
   if (!location.hash) location.hash = "#/login";
   render();
 })();
