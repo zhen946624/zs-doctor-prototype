@@ -21,6 +21,7 @@
     cloneOn: true,
     consultTab: "ing",
     consultChip: "all",
+    consultRead: "all",
     consultId: "p1",
     draft: "",
     patients: D.patients.map((p) => ({ ...p, tags: p.tags.slice() })),
@@ -115,9 +116,19 @@
     if (!S.modal) return t;
     return `${t}<div class="modal-mask" data-act="mask"><div class="sheet" data-stop><header><span>${esc(S.modal.title)}</span><button class="x" data-act="close">×</button></header><div class="body">${S.modal.body}</div>${S.modal.footer ? `<footer>${S.modal.footer}</footer>` : ""}</div></div>`;
   }
+  function tabSvg(kind) {
+    const open = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">';
+    const paths = {
+      studio: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5.2v-6.2H10.2V21H5a1 1 0 0 1-1-1z"/>',
+      consult: '<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7.2a1.5 1.5 0 0 1-1.5 1.5H10l-3.4 2.8v-2.8H5A1.5 1.5 0 0 1 3.5 15.2V8A1.5 1.5 0 0 1 5 6.5z"/>',
+      classic: '<path d="M12 5.5v13"/><path d="M12 6.4C10.6 5 8.4 4.4 5.5 4.4v11.6c2.9 0 5.1.6 6.5 2"/><path d="M12 6.4c1.4-1.4 3.6-2 6.5-2v11.6c-2.9 0-5.1.6-6.5 2"/>',
+      mine: '<circle cx="12" cy="8" r="3"/><path d="M5.5 19.2c.8-2.8 3.1-4.2 6.5-4.2s5.7 1.4 6.5 4.2"/>'
+    };
+    return open + (paths[kind] || "") + "</svg>";
+  }
   function tabbar(on) {
-    const items = [["studio", "工作室", "⌂"], ["consult", "咨询", "✎"], ["classic", "经典", "☰"], ["mine", "我的", "☺"]];
-    return `<nav class="tabbar">${items.map(([id, name, ico]) => `<a class="${on === id ? "on" : ""}" href="#/${id}">${id === "consult" && waitCount() ? `<em class="badge">${waitCount()}</em>` : ""}<i>${ico}</i>${name}</a>`).join("")}</nav>`;
+    const items = [["studio", "工作室"], ["consult", "咨询"], ["classic", "经典"], ["mine", "我的"]];
+    return `<nav class="tabbar">${items.map(([id, name]) => `<a class="${on === id ? "on" : ""}" href="#/${id}">${id === "consult" && waitCount() ? `<em class="badge">${waitCount()}</em>` : ""}<i>${tabSvg(id)}</i>${name}</a>`).join("")}</nav>`;
   }
   function frame(opts) {
     const head = opts.tab
@@ -132,13 +143,16 @@
   }
 
   function viewStudio() {
-    const n = S.range === "本周" ? D.ranges["周"] : D.ranges["月"];
+    const total = D.ranges["月"];
+    const week = D.ranges["周"];
+    const last = { patients: 2, consult: 4, solution: 1 };
+    const line = S.range === "上周" ? last : { patients: week.patients, consult: week.consult, solution: week.solution };
     const shortcuts = [
       ["patient", "添加患者", "/patient/add"], ["form", "问诊单", "/form"], ["rx", "开方", "/rx"], ["follow", "发起随访", "/follow"],
       ["notice", "编辑公告", "/article"], ["clinic", "门诊预约", "/clinic"], ["article", "患教文章", "/article"], ["set", "工作室设置", "/studio-set"],
       ["protocol", "明医好方", "/protocol"], ["coupon", "问诊优惠券", "/coupon"], ["case", "医案", "/case"], ["ai", "AI助手", "/clone"]
     ];
-    const body = `<div class="card"><div class="between"><div class="row"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}的工作室</b><div class="sub">${esc(D.doctor.title)} · ${esc(D.doctor.level)} · ${D.doctor.cert === "已通过" ? "已认证" : "未认证"}</div></div></div><a href="#/qrcode">码</a></div><div class="between" style="margin-top:8px"><div class="seg">${["本周", "本月"].map((k) => `<button class="${S.range === k ? "on" : ""}" data-act="range" data-k="${k}">${k}</button>`).join("")}</div><button class="btn btn-ghost${S.cloneOn ? " on" : ""}" data-act="clone-toggle">${S.cloneOn ? "分身开" : "分身关"}</button></div><div class="stats"><div><b>${n.patients}</b><span>患者</span></div><div><b>${n.solution}</b><span>处方</span></div><div><b>${n.follow}</b><span>随访</span></div><div><b>${n.thanks}</b><span>感谢</span></div></div><div class="week"><span>咨询 <b>${n.consult}</b></span><span>开方 <b>${n.solution}</b></span><span>收入 <b>¥${n.income}</b></span></div></div>${S.certOn && D.doctor.cert !== "已通过" ? `<div class="alert"><div style="flex:1"><b>身份和证照${D.doctor.cert === "审核中" ? "审核中" : "未提交"}</b><div class="sub">完成后才能顺利线上问诊和开方。</div></div><a class="btn btn-primary" href="#/certs">去完善</a></div>` : ""}<div class="card"><div class="grid4">${shortcuts.map(([key, name, href]) => `<a href="#${href}"><span class="pic">${D.glyph(key)}</span>${name}</a>`).join("")}</div><a class="btn btn-ghost btn-block" href="#/rx/face" style="margin-top:12px">创建面对面开方</a></div><div class="card"><div class="between"><b>今日问诊</b><a href="#/consult">全部</a></div>${S.patients.filter((p) => p.status !== "已结束").slice(0, 3).map((p) => `<a class="cell" href="#/chat/${p.id}"><span class="pav">${esc(p.name.slice(0, 1))}</span><div style="flex:1"><b>${esc(p.name)}</b> ${tag(p.status)}<div class="sub">${esc(p.type)} · ${esc(p.complaint)}</div></div></a>`).join("")}</div><div class="card"><div class="between"><b>通知</b><a href="#/notify">全部</a></div>${S.notices.slice(0, 2).map((n) => `<a class="cell" href="#/notify"><div style="flex:1"><b>${esc(n.title)}</b><div class="sub">${esc(n.body)}</div></div><span class="sub">${esc(n.time)}</span></a>`).join("")}</div><a class="banner" href="#/campaign"><b>第八届膏方节</b><span>福利满满，可联系助理或分享给患者</span></a><a class="card" href="#/protocol/m1" style="display:block;color:inherit"><b>明医好方 · 立冬膏方</b><p class="sub">扶正固本、补气养血。可直接开方或生成海报。</p></a>`;
+    const body = `<div class="studio-head"><div class="row"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}的工作室</b><div class="pills"><span>${esc(D.doctor.level)}</span><span class="${D.doctor.cert === "已通过" ? "ok" : ""}">${D.doctor.cert === "已通过" ? "已认证" : "未认证"}</span></div></div></div><div class="head-tools"><button class="switch${S.cloneOn ? " on" : ""}" data-act="clone-toggle">${S.cloneOn ? "分身开" : "分身关"}</button><a class="qrbtn" href="#/qrcode" aria-label="工作室码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2h-2zM18 14h1v3h-3v-1M14 18h2v1"/></svg></a></div></div><div class="stats"><div><b>${total.patients}</b><span>患者</span></div><div><b>${total.solution}</b><span>处方</span></div><div><b>${total.follow}</b><span>随访</span></div><div><b>${total.thanks}</b><span>感谢</span></div></div><div class="ratio"><div class="seg">${["本周", "上周"].map((k) => `<button class="${S.range === k ? "on" : ""}" data-act="range" data-k="${k}">${k}</button>`).join("")}</div><span>患者 <b>${line.patients}</b></span><span>咨询 <b>${line.consult}</b></span><span>开方 <b>${line.solution}</b></span></div>${S.certOn && D.doctor.cert !== "已通过" ? `<div class="alert"><div style="flex:1"><b>身份和证照资料${D.doctor.cert === "审核中" ? "审核中" : "未提交"}</b><div class="sub">为了能顺利开通线上工作室，请完成认证和证照上传。</div></div><a class="btn btn-primary" href="#/certs">立即处理</a><button class="x" data-act="dismiss-cert">×</button></div>` : ""}<div class="card"><div class="grid4">${shortcuts.map(([key, name, href]) => `<a href="#${href}"><span class="pic">${D.glyph(key)}</span>${name}</a>`).join("")}</div><a class="face-row" href="#/rx/face"><span class="pic">${D.glyph("patient")}</span>创建面对面开方</a></div><div class="card"><div class="between"><b>今日问诊</b><a href="#/consult">全部</a></div>${S.patients.filter((p) => p.status !== "已结束").slice(0, 3).map((p) => `<a class="cell" href="#/chat/${p.id}"><span class="pav">${esc(p.name.slice(0, 1))}</span><div style="flex:1"><b>${esc(p.name)}</b> ${tag(p.status)}<div class="sub">${esc(p.type)} · ${esc(p.complaint)}</div></div><span class="sub">${esc(p.left || "")}</span></a>`).join("")}</div><div class="card"><div class="between"><b>通知</b><a href="#/notify">全部</a></div>${S.notices.slice(0, 2).map((item) => `<a class="cell" href="#/notify"><div style="flex:1"><b>${esc(item.title)}</b><div class="sub">${esc(item.body)}</div></div><span class="sub">${esc(item.time)}</span></a>`).join("")}</div><a class="banner" href="#/campaign"><b>第八届膏方节</b><span>福利满满，可联系助理或分享给患者</span></a><a class="card promo" href="#/protocol/m1"><b>明医好方 · 立冬膏方</b><p class="sub">扶正固本、补气养血。可直接开方或生成海报。</p></a>`;
     return frame({ title: "工作室", tab: "studio", body });
   }
 
@@ -150,12 +164,22 @@
       if (S.consultChip === "phone" && p.type !== "电话问诊") return false;
       if (S.consultChip === "video" && p.flag !== "video" && p.type !== "视频问诊") return false;
       if (S.consultChip === "rx" && p.flag !== "rx") return false;
+      if (S.consultRead === "unread" && !p.unread) return false;
+      if (S.consultRead === "marked" && !p.marked) return false;
       return true;
     });
   }
   function viewConsult() {
     const list = consultList();
-    const body = `<div class="chips">${[["ing", "问诊中"], ["wait", "待接诊"], ["end", "已结束"]].map(([k, n]) => `<button class="chip${S.consultTab === k ? " on" : ""}" data-act="ctab" data-k="${k}">${n}</button>`).join("")}</div><div class="grid4" style="margin-bottom:10px">${[["all", "全部"], ["phone", "待通话"], ["video", "待视频"], ["rx", "待开方"]].map(([k, n]) => `<button data-act="cchip" data-k="${k}"><span class="ico">${n.slice(0, 1)}</span>${n}</button>`).join("")}</div>${list.length ? list.map((p) => `<button class="list-btn" data-act="cpick" data-id="${p.id}"><div class="between"><b>${esc(p.name)}</b><span class="sub">${esc(p.left || p.type)}</span></div><div class="sub">${esc(p.gender)} ${p.age}岁 · ${esc(p.channel)}</div><div style="margin-top:6px">${tag(p.status)} ${tag(p.pay)} ${p.flag === "rx" ? '<span class="tag brand">待开方</span>' : ""}</div><div class="sub">${esc(p.complaint)}</div>${p.status === "待接诊" ? `<div class="row" style="margin-top:8px"><span class="btn btn-primary" data-act="accept" data-id="${p.id}">接诊</span></div>` : ""}</button>`).join("") : `<div class="empty">暂无新咨询</div>`}`;
+    const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const quick = [
+      ["wait", "待接诊", icon('<circle cx="12" cy="8" r="3"/><path d="M6 19c.7-2.6 2.8-4 6-4s5.3 1.4 6 4"/>')],
+      ["phone", "待通话", icon('<path d="M7 4.5h3l1.2 3-1.8 1.1a12 12 0 0 0 5 5l1.1-1.8 3 1.2v3A1.5 1.5 0 0 1 17 17.5 13 13 0 0 1 6.5 7 1.5 1.5 0 0 1 8 5.5"/>')],
+      ["video", "待视频", icon('<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="M15.5 10.5 20.5 8v8l-5-2.5z"/>')],
+      ["rx", "待开方", icon('<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>')]
+    ];
+    const quickOn = (k) => (k === "wait" ? S.consultTab === "wait" : S.consultChip === k);
+    const body = `<div class="qgrid">${quick.map(([k, n, g]) => `<button class="${quickOn(k) ? "on" : ""}" data-act="cquick" data-k="${k}"><span class="pic">${g}</span>${n}</button>`).join("")}</div><div class="utabs">${[["ing", "问诊中"], ["wait", "待接诊"], ["end", "已结束"]].map(([k, n]) => `<button class="${S.consultTab === k ? "on" : ""}" data-act="ctab" data-k="${k}">${n}${k === "wait" && S.patients.filter((p) => p.status === "待接诊").length ? " " + S.patients.filter((p) => p.status === "待接诊").length : ""}</button>`).join("")}</div><div class="utabs subline">${[["all", "全部"], ["unread", "未读"], ["marked", "已标记"]].map(([k, n]) => `<button class="${S.consultRead === k ? "on" : ""}" data-act="cread" data-k="${k}">${n}</button>`).join("")}</div>${list.length ? list.map((p) => `<button class="consult-row" data-act="cpick" data-id="${p.id}"><span class="pav">${esc(p.name.slice(0, 1))}</span><div class="grow"><div class="between"><b>${esc(p.name)}</b><span class="sub">${esc(p.left || "")}</span></div><div class="sub">${esc(p.gender)} ${p.age}岁 · ${esc(p.complaint)}</div><div class="row" style="margin-top:6px">${tag(p.status)} ${p.flag === "rx" ? '<span class="tag brand">待开方</span>' : ""} ${p.unread ? '<span class="tag danger">未读</span>' : ""}</div></div>${p.status === "待接诊" ? `<span class="btn btn-primary" data-act="accept" data-id="${p.id}">接诊</span>` : ""}</button>`).join("") : `<div class="empty">暂无新咨询</div>`}`;
     return frame({ title: "咨询", tab: "consult", body, fill: true });
   }
   function viewChat(id) {
@@ -266,8 +290,13 @@
     return frame({ title: "证照资料", back: "/mine", body: `<div class="card"><p class="sub">线上执业需要提交证照。当前：${esc(D.doctor.cert)}</p>${kv([["姓名", esc(D.doctor.name)], ["性别", esc(D.doctor.gender)], ["地区", esc(D.doctor.region)], ["机构", esc(D.doctor.org)]])}<button class="btn btn-primary btn-block" data-act="submit-cert" ${D.doctor.cert === "已通过" ? "disabled" : ""}>${D.doctor.cert === "未提交" ? "提交审核" : D.doctor.cert}</button></div>` });
   }
   function viewMine() {
-    const items = [["我的绩效", "/income"], ["订单", "/order"], ["钱包账单", "/wallet"], ["优惠券", "/coupon"], ["个人医案", "/case"], ["患教文章", "/article"], ["报告解读", "/report"], ["药师审方", "/pharmacist"], ["诊疗方案", "/plan"], ["检查检验", "/exam"], ["服务设置", "/server"], ["数字分身", "/clone"], ["完善证照", "/certs"], ["擅长", "/profile/skill"], ["简介", "/profile/intro"], ["工作室设置", "/studio-set"], ["通知", "/notify"], ["经典", "/classic"]];
-    return frame({ title: "我的", tab: "mine", body: `<div class="card"><div class="row"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}</b><div class="sub">${esc(D.doctor.title)} · ${esc(D.doctor.org)}</div></div>${tag(D.doctor.cert)}</div><div class="menu">${items.map(([n, h]) => `<a href="#${h}">${n}<span>›</span></a>`).join("")}<a href="web.html">网页端</a><button data-act="logout">退出登录</button></div></div>` });
+    const groups = [
+      ["执业资料", [["擅长", "/profile/skill"], ["简介", "/profile/intro"], ["证照资料", "/certs"], ["工作室设置", "/studio-set"], ["问诊设置", "/inquiry-set"]]],
+      ["业务", [["我的绩效", "/income"], ["订单", "/order"], ["钱包账单", "/wallet"], ["药师审方", "/pharmacist"], ["报告解读", "/report"], ["诊疗方案", "/plan"], ["检查检验", "/exam"], ["服务设置", "/server"], ["数字分身", "/clone"]]],
+      ["内容", [["问诊优惠券", "/coupon"], ["个人医案", "/case"], ["患教文章", "/article"], ["通知", "/notify"], ["经典", "/classic"]]]
+    ];
+    const n = D.ranges["月"];
+    return frame({ title: "我的", tab: "mine", body: `<div class="studio-head"><div class="row"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}</b><div class="sub">${esc(D.doctor.title)} · ${esc(D.doctor.org)}</div></div></div>${tag(D.doctor.cert)}</div><div class="stats mine-stats"><div><b>${n.patients}</b><span>患者</span></div><div><b>${n.solution}</b><span>处方</span></div><div><b>¥${n.income}</b><span>收入</span></div></div>${groups.map(([title, items]) => `<div class="card menu"><div class="menu-label">${title}</div>${items.map(([name, href]) => `<a href="#${href}">${name}<span>›</span></a>`).join("")}</div>`).join("")}<div class="card menu"><a href="web.html">网页端<span>›</span></a><button data-act="logout">退出登录<span>›</span></button></div>` });
   }
   function viewCoupon() {
     return frame({ title: "优惠券", back: "/mine", body: `<div class="card"><button class="btn btn-ghost" data-act="coupon-new">新建</button>${S.coupons.map((c) => `<div class="cell"><div style="flex:1"><b>${esc(c.name)}</b><div class="sub">${esc(c.off)} · 剩 ${c.stock}</div></div><button class="btn btn-primary" data-act="coupon-send" data-id="${c.id}">发给患者</button></div>`).join("")}</div>` });
@@ -433,9 +462,17 @@
     if (act === "login-ok") { if (!S.login.agree) return; S.auth = true; sessionStorage.setItem("zs-m", "1"); go("/studio"); return; }
     if (act === "logout") { S.auth = false; sessionStorage.removeItem("zs-m"); go("/login"); return; }
     if (act === "range") { S.range = raw.dataset.k; render(); return; }
+    if (act === "dismiss-cert") { S.certOn = false; render(); return; }
     if (act === "clone-toggle") { S.cloneOn = !S.cloneOn; toast(S.cloneOn ? "数字分身已开启" : "数字分身已关闭"); return; }
     if (act === "ctab") { S.consultTab = raw.dataset.k; render(); return; }
     if (act === "cchip") { S.consultChip = raw.dataset.k; render(); return; }
+    if (act === "cread") { S.consultRead = raw.dataset.k; render(); return; }
+    if (act === "cquick") {
+      const k = raw.dataset.k;
+      if (k === "wait") { S.consultTab = "wait"; S.consultChip = "all"; }
+      else { S.consultChip = S.consultChip === k ? "all" : k; if (S.consultTab === "end") S.consultTab = "ing"; }
+      render(); return;
+    }
     if (act === "cpick") { S.consultId = id; S.rx.patientId = id; patient(id).unread = false; go("/chat/" + id); return; }
     if (act === "accept") { const p = patient(id || S.consultId); p.status = "问诊中"; p.flag = "reply"; toast("已接诊"); go("/chat/" + p.id); return; }
     if (act === "end-consult") { patient(S.consultId).status = "已结束"; patient(S.consultId).flag = "done"; toast("问诊已结束"); return; }
