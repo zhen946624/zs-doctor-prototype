@@ -146,6 +146,8 @@ a { color: var(--brand-2); text-decoration: none; }
   display: flex; align-items: center; justify-content: center; font-weight: 700;
 }
 .kv { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f6efe6; font-size: 14px; }
+.kv-plain .kv b { font-weight: 400; }
+.link-plain .cell b { font-weight: 400; font-size: 14px; }
 .kv span { color: var(--sub); }
 .control, select.control, textarea.control {
   width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; height: 40px; padding: 0 12px; outline: none;
@@ -315,6 +317,10 @@ html, body {
 .pills span { background: rgba(255, 255, 255, .8); }
 .qrbtn { box-shadow: 0 6px 16px rgba(176, 132, 72, .08); }
 .stats-card { padding-bottom: 12px; }
+.revisit > b { display: block; font-size: 17px; line-height: 1.3; margin: 0 0 12px; }
+.revisit > label.sub { display: block; margin: 2px 0 0; }
+.stats a { color: inherit; text-decoration: none; border-radius: 12px; padding: 6px 0; }
+.stats a:active { background: #fff4e8; }
 .stats b { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 750; color: #2f261f; }
 .ratio { margin: 10px 0 0; }
 .seg { background: #f6f1ea; border-radius: 999px; }
