@@ -50,7 +50,7 @@ a { color: var(--brand-2); text-decoration: none; }
 }
 .navbar b, .apptitle b { text-align: center; font-size: 17px; font-weight: 650; }
 .navbar .back { width: 44px; height: 44px; display: flex; align-items: center; justify-content: flex-start; padding: 0 0 0 6px; color: #e07a32; border: 0; background: transparent; cursor: pointer; }
-.navbar .side a + a { margin-left: 10px; }
+.navbar .side > * + * { margin-left: 10px; }
 .navbar .back svg { width: 12px; height: 20px; }
 .navbar .side, .apptitle .side { justify-self: end; min-width: 44px; text-align: right; padding-right: 8px; }
 .homebar {
