@@ -68,7 +68,6 @@
     followAuto: true,
     followFeel: "",
     followNote: "",
-    returnVisit: true,
     consultTip: true,
     fontScale: "正常",
     pushSet: { consult: true, rx: true, follow: true },
@@ -199,8 +198,12 @@
   function go(hash, mode) {
     const next = String(hash || "").replace(/^#/, "");
     const cur = (location.hash || "").replace(/^#/, "");
-    if (next === cur) { S.replaceNav = false; return; }
-    S.replaceNav = mode === "replace";
+    if (next === cur) { S.replaceNav = false; render(); return; }
+    if (mode === "replace") {
+      const at = S.trail.lastIndexOf(next);
+      if (at >= 0) S.trail.splice(at);
+      S.replaceNav = true;
+    } else S.replaceNav = false;
     location.hash = hash;
   }
   function toast(msg) {
@@ -800,7 +803,7 @@
       ["内容", [["问诊优惠券", "/coupon"], ["个人医案", "/case"], ["患教文章", "/article"], ["通知", "/notify"], ["系统设置", "/setting"]]]
     ];
     const n = D.ranges["月"];
-    return frame({ title: "我的", tab: "mine", body: `<div class="profile"><div class="studio-head"><a class="row" href="#/profile" style="color:inherit"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}</b><div class="sub">${esc(D.doctor.title)} · ${esc(D.doctor.org)} · 中医科</div></div>${tag(D.doctor.cert)}</a></div><div class="stats"><a href="#/stat/patient"><b>${n.patients}</b><span>患者</span></a><a href="#/stat/rx"><b>${n.solution}</b><span>处方</span></a><a href="#/income"><b>¥${n.income}</b><span>收入</span></a></div></div>${groups.map(([title, items]) => `<div class="sec"><b>${title}</b></div><div class="card">${title === "业务" ? `<div class="kv"><span>复诊开方</span><button class="switch${S.returnVisit ? " on" : ""}" data-act="toggle-revisit" aria-label="复诊开方"></button></div>` : ""}<div class="menu">${items.map(([name, href]) => `<a href="#${href}">${name}<span>›</span></a>`).join("")}</div></div>`).join("")}` });
+    return frame({ title: "我的", tab: "mine", body: `<div class="profile"><div class="studio-head"><a class="row" href="#/profile" style="color:inherit"><span class="avatar">${esc(D.doctor.name.slice(0, 1))}</span><div><b>${esc(D.doctor.name)}</b><div class="sub">${esc(D.doctor.title)} · ${esc(D.doctor.org)} · 中医科</div></div>${tag(D.doctor.cert)}</a></div><div class="stats"><a href="#/stat/patient"><b>${n.patients}</b><span>患者</span></a><a href="#/stat/rx"><b>${n.solution}</b><span>处方</span></a><a href="#/income"><b>¥${n.income}</b><span>收入</span></a></div></div>${groups.map(([title, items]) => `<div class="sec"><b>${title}</b></div><div class="card"><div class="menu">${items.map(([name, href]) => `<a href="#${href}">${name}<span>›</span></a>`).join("")}</div></div>`).join("")}` });
   }
   function viewCoupon() {
     return frame({ title: "优惠券", back: S.returnTo.coupon || "/mine", body: `<div class="card"><button class="btn btn-ghost" data-act="coupon-new">新建</button>${S.coupons.map((c) => `<div class="cell"><div style="flex:1"><b>${esc(c.name)}</b><div class="sub">${esc(c.off)} · 剩 ${c.stock}</div></div><button class="btn btn-primary" data-act="coupon-send" data-id="${c.id}">发给患者</button></div>`).join("")}</div>` });
@@ -1362,7 +1365,6 @@
     }
     if (act === "dismiss-cert") { S.certOn = false; render(); return; }
     if (act === "clone-toggle") { S.cloneOn = !S.cloneOn; toast(S.cloneOn ? "数字分身已开启" : "数字分身已关闭"); return; }
-    if (act === "toggle-revisit") { S.returnVisit = !S.returnVisit; toast(S.returnVisit ? "已开启复诊开方" : "已关闭复诊开方"); return; }
     if (act === "toggle-tip") { S.consultTip = !S.consultTip; render(); return; }
     if (act === "open-phone") { openModal("手机号码", `<p>${maskPhone(D.doctor.phone)}</p><p class="note">号码用于登录和接诊通知。原型不发送短信，修改请联系助理。</p>`, `<button class="btn btn-ghost" data-act="close">关闭</button><button class="btn btn-primary" data-act="open-cs">联系助理</button>`, "center"); return; }
     if (act === "open-wechat") { openModal("微信", S.wechatBound ? `<p>已绑定 ${esc(D.doctor.name)}</p><p class="note">解绑后不能用微信登录。原型不会连接微信。</p>` : `<p>未绑定微信</p><p class="note">原型不会唤起微信。</p>`, S.wechatBound ? `<button class="btn btn-ghost" data-act="close">关闭</button><button class="btn btn-danger" data-act="wechat-unbind">解绑</button>` : `<button class="btn btn-primary btn-block" data-act="wechat-bind">绑定当前账号</button>`, "center"); return; }
@@ -1416,7 +1418,8 @@
     if (act === "wuyun-tab") { S.wuyunTab = raw.dataset.k || "qi"; render(); return; }
     if (act === "cquick") {
       const k = raw.dataset.k;
-      if (k === "phone" || k === "video" || k === "wait") { go("/queue/" + k); return; }
+      if (k === "wait") { S.consultTab = S.consultTab === "wait" ? "ing" : "wait"; S.consultChip = "all"; render(); return; }
+      if (k === "phone" || k === "video") { go("/queue/" + k); return; }
       if (k === "rx") { go("/rx/wait"); return; }
       else { S.consultChip = S.consultChip === k ? "all" : k; if (S.consultTab === "end") S.consultTab = "ing"; }
       render(); return;
