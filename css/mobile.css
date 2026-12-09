@@ -138,6 +138,7 @@ a { color: var(--brand-2); text-decoration: none; }
   flex: 0 0 46px; width: 46px; height: 46px; min-width: 46px; aspect-ratio: 1;
 }
 .cell b.go { font-weight: 400; font-size: 13px; color: #c4b6a8; }
+.cell b.val { font-weight: 400; font-size: 14px; color: #3a2e26; }
 .cell b.done { font-weight: 600; font-size: 13px; color: #c45c24; }
 .cert-thumb { width: 44px; height: 32px; object-fit: cover; border-radius: 8px; flex: none; background: #fff4e8; }
 .avatar, .pav {
@@ -169,6 +170,19 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
 .tools { display: flex; gap: 6px; overflow: auto; padding-bottom: 6px; }
 .tools::-webkit-scrollbar { height: 0; }
 .dock { padding: 8px 14px 12px; background: #fffdfb; border-top: 1px solid var(--line); flex: none; }
+.dock.stack { display: flex; flex-direction: column; gap: 8px; }
+.common-card a { color: inherit; }
+.common-card p { margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.55; }
+.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; background: #fff6ec; border-radius: 12px; padding: 12px 14px; margin: 4px 0 12px; }
+.rp-grid span { font-size: 14px; color: #3a2e26; }
+.common-line { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.common-line .sub { flex: none; width: 36px; margin: 0; }
+.common-line .plain, .common-line textarea.plain { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: 14px; color: #3a2e26; }
+.common-line .plain::placeholder { color: #c4b6a8; }
+.common-line textarea.plain { resize: none; display: block; height: 22px; min-height: 22px; line-height: 22px; padding: 0; margin: 0; overflow: hidden; }
+.herb button.gram { margin-left: auto; flex: none; border: 0; background: transparent; color: #6b3e22; font-weight: 650; min-width: 48px; height: 28px; padding: 0 4px; }
+.herb-dock { display: flex; gap: 8px; align-items: center; }
+.herb-dock .control { flex: 1; margin: 0; }
 .herb { display: flex; align-items: center; gap: 8px; background: #fffaf5; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
 .herb b { flex: 1; }
 .icon-del { flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #c45c24; display: inline-flex; align-items: center; justify-content: center; }
@@ -188,6 +202,7 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
   background: #fff; border: 0; border-bottom: 1px solid #f6efe6; padding: 15px 2px; color: var(--ink); font-size: 15px;
 }
 .empty { text-align: center; color: var(--sub); padding: 48px 16px; }
+.empty.hint { font-size: 13px; font-weight: 400; color: #c4b6a8; }
 .login-card { padding: 28px 8px 12px; text-align: center; }
 .mark {
   width: 64px; height: 64px; border-radius: 6px; margin: 0 auto 12px;
