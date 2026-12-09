@@ -138,6 +138,7 @@
     groupMembers: { "重点随访": [], "膏方意向": [] },
     protocolWait: [],
     here: (location.hash || "#/login").replace(/^#/, "") || "/login",
+    trail: [],
     returnTo: { article: "/mine", coupon: "/mine", case: "/mine", "studio-set": "/mine" },
     formulaGroups: [],
     diffs: { p1: [{ id: "d1", name: "食积胃胀", feature: "饭后胃胀", desc: "胀在上腹，按之稍缓，和寒热往来不同。" }] },
@@ -314,7 +315,7 @@
       ? `<span class="back"></span>`
       : (opts.backAct
         ? `<button class="back" data-act="${opts.backAct}" aria-label="返回">${backSvg}</button>`
-        : `<a class="back" href="#${opts.back || "/studio"}" aria-label="返回">${backSvg}</a>`);
+        : `<button class="back" data-act="nav-back" data-fallback="${esc(opts.back || "/studio")}" aria-label="返回">${backSvg}</button>`);
     const center = opts.center || `<b>${esc(opts.title || "")}</b>`;
     const head = `${iosStatus()}<div class="navbar${opts.navClass ? " " + opts.navClass : ""}">${back}${center}<span class="side">${opts.side || ""}</span></div>`;
     const fab = opts.tab ? `<button class="svc-fab" data-act="open-cs" aria-label="专属客服">${serviceFace(58)}<em>专属客服</em></button>` : "";
@@ -1334,6 +1335,12 @@
     if (raw.dataset.act === "mask") { if (e.target.classList.contains("modal-mask")) { S.modal = null; render(); } return; }
     const act = raw.dataset.act;
     const id = raw.dataset.id;
+    if (act === "nav-back") {
+      const prev = S.trail.length ? S.trail[S.trail.length - 1] : "";
+      const fallback = raw.dataset.fallback || "/studio";
+      location.hash = "#" + (prev && prev !== S.here ? prev : fallback);
+      return;
+    }
     if (act === "close") { S.herbGram = null; S.modal = null; render(); return; }
     if (act === "toast") { toast(raw.dataset.m || "已记录"); return; }
     if (act === "send-code") { S.login.sent = true; toast("验证码仅作演示"); return; }
@@ -1870,6 +1877,11 @@
     const prevTop = "/" + String(S.here || "").split("/").filter(Boolean)[0];
     const nextName = String(next).split("/").filter(Boolean)[0];
     if ((prevTop === "/studio" || prevTop === "/mine") && S.returnTo[nextName]) S.returnTo[nextName] = prevTop;
+    if (S.trail.length && S.trail[S.trail.length - 1] === next) S.trail.pop();
+    else if (S.here && S.here !== next) {
+      S.trail.push(S.here);
+      if (S.trail.length > 40) S.trail.shift();
+    }
     S.here = next;
     S.modal = null;
     render();
