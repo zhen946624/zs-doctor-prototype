@@ -273,8 +273,10 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
   min-width: 0; white-space: nowrap; border-left: 1px solid #f0e4d6;
 }
 .ratio-cell em { font-style: normal; color: #8a7568; font-size: 12px; margin-right: 2px; }
-.ratio-cell b { color: #2f261f; font-weight: 650; font-size: 13px; }
-.ratio-cell i { font-style: normal; color: #c4b4a6; font-size: 12px; }
+.ratio-cell b { color: #c4b4a6; font-weight: 500; font-size: 13px; }
+.ratio-cell b.on { color: #2f261f; font-weight: 650; }
+.ratio-cell i { font-style: normal; color: #c4b4a6; font-weight: 500; font-size: 12px; }
+.ratio-cell i.on { color: #2f261f; font-weight: 650; }
 .ratio-go {
   flex: none; width: 18px; height: 28px; border: 0; background: transparent; color: #c4b4a6;
   display: flex; align-items: center; justify-content: flex-end; padding: 0;
@@ -596,3 +598,58 @@ input.control[data-bind="patientQ"] { margin-bottom: 12px; }
 .digit-diff i.off { background: #f0e4d6; }
 .sheet, .dialog { border-radius: 24px 24px 0 0; }
 .dialog { border-radius: 24px; border: 0; }
+.phone.theme-dark {
+  --bg: #1b1612;
+  --card: #2a231c;
+  --ink: #f4ece4;
+  --sub: #cbbbae;
+  --line: #3d342c;
+  --soft: #3a2c22;
+  --brand: #f0a15a;
+  --brand-2: #f0a15a;
+  background: linear-gradient(180deg, #2a211a 0%, #1b1612 42%, #14110e 100%);
+  color: #f4ece4;
+}
+.phone.theme-dark .statusbar,
+.phone.theme-dark .navbar,
+.phone.theme-dark .navbar b,
+.phone.theme-dark .sec b,
+.phone.theme-dark .lib-tabs button,
+.phone.theme-dark .digit-bars b,
+.phone.theme-dark .digit-num { color: #f4ece4; }
+.phone.theme-dark .card,
+.phone.theme-dark .sheet,
+.phone.theme-dark .dialog,
+.phone.theme-dark .dock,
+.phone.theme-dark .composer,
+.phone.theme-dark .tabbar,
+.phone.theme-dark .namecard,
+.phone.theme-dark .alert,
+.phone.theme-dark .lib-board,
+.phone.theme-dark .lib-search,
+.phone.theme-dark .bubble { background: #2a231c; color: #f4ece4; border-color: #3d342c; }
+.phone.theme-dark .bubble.me { background: #6a3d22; color: #fff8f2; }
+.phone.theme-dark .control,
+.phone.theme-dark select.control,
+.phone.theme-dark textarea.control,
+.phone.theme-dark .composer textarea,
+.phone.theme-dark .lib-search input { background: #1b1612; color: #f4ece4; border-color: #3d342c; }
+.phone.theme-dark .btn-ghost,
+.phone.theme-dark .btn-danger,
+.phone.theme-dark .share-row button { background: #1b1612; color: #f0a15a; border-color: #5a4636; }
+.phone.theme-dark .sub,
+.phone.theme-dark .note,
+.phone.theme-dark .kv span,
+.phone.theme-dark .menu a span,
+.phone.theme-dark .menu button span,
+.phone.theme-dark .lib-grid a,
+.phone.theme-dark .digit-hero p,
+.phone.theme-dark .digit-pair p { color: #cbbbae; }
+.phone.theme-dark .kv b,
+.phone.theme-dark .cell,
+.phone.theme-dark .cell b,
+.phone.theme-dark .menu a,
+.phone.theme-dark .menu button { color: #f4ece4; }
+.phone.theme-dark .chip { background: #1b1612; color: #f4ece4; }
+.phone.theme-dark .chip.on { background: #3a2c22; color: #f0a15a; }
+.phone.theme-dark .tag { background: #3a2c22; color: #f0c4a4; }
