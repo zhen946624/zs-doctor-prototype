@@ -1,5 +1,11 @@
 (function () {
   const D = window.PROTO;
+  D.doctor.name = "幸运";
+  (D.notices || []).forEach((n) => { if (n.body) n.body = n.body.replaceAll("幸遥", "幸运"); });
+  if (D.catalog && !D.catalog.some((x) => x.name === "蝉蜕")) {
+    const at = D.catalog.findIndex((x) => x.name === "党参");
+    D.catalog.splice(at < 0 ? D.catalog.length : at + 1, 0, { name: "蝉蜕", price: 0.9, decoct: "", limit: 0 });
+  }
   const app = document.getElementById("app");
   const blankHerbs = () => [
     { name: "生黄芪", dose: 30, decoct: "" },

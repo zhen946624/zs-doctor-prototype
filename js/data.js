@@ -1,6 +1,6 @@
 window.PROTO = {
   doctor: {
-    name: "幸运",
+    name: "幸遥",
     title: "执业医师",
     level: "五级",
     org: "桐君堂",
@@ -35,8 +35,7 @@ window.PROTO = {
     { name: "细辛", price: 1.2, decoct: "", limit: 3 },
     { name: "附片", price: 0.66, decoct: "先煎", limit: 15 },
     { name: "酸枣仁", price: 0.86, decoct: "打碎", limit: 0 },
-    { name: "党参", price: 0.42, decoct: "", limit: 0 },
-    { name: "蝉蜕", price: 0.9, decoct: "", limit: 0 }
+    { name: "党参", price: 0.42, decoct: "", limit: 0 }
   ],
   pharmacies: [
     { id: "cd", name: "成都·药知然", place: "四川成都", forms: ["中药饮片", "免煎颗粒"], decoct: true, status: "正常接单", ship: "顺丰当日达" },
@@ -72,7 +71,7 @@ window.PROTO = {
   notices: [
     { id: "n1", kind: "平台公告", title: "明医好方｜2026 立冬藏养", body: "顺冬藏之机，守温暖通脉。", time: "12-06", read: false },
     { id: "n2", kind: "工作室消息", title: "线下语音记录功能上线", body: "一键录制线下诊疗对话，整理主诉和现病史。", time: "10:30", read: false },
-    { id: "n3", kind: "工作室消息", title: "电子处方已生成，请您确认", body: "请在48小时内确认并发送方案。患者：幸运示意单。", time: "08:29", read: true }
+    { id: "n3", kind: "工作室消息", title: "电子处方已生成，请您确认", body: "请在48小时内确认并发送方案。患者：幸遥示意单。", time: "08:29", read: true }
   ],
   appointments: [
     { id: "a1", when: "2026-12-08 上午", who: "李超", complaint: "胃胀复诊", status: "已约", org: "桐君堂 · 中原门诊", fee: "以医院公示费用为准" },
