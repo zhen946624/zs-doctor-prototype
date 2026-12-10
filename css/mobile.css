@@ -19,6 +19,7 @@ html, body { margin: 0; height: 100%; color: var(--ink); background:
   radial-gradient(380px 240px at 100% 0%, rgba(196, 160, 106, .22), transparent 68%),
   linear-gradient(180deg, #f3e6d4 0%, #f7f4ef 38%, #efe6da 100%); }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+input[type="checkbox"] { accent-color: var(--brand); width: 16px; height: 16px; margin: 0; flex: none; vertical-align: middle; }
 button { cursor: pointer; }
 a { color: var(--brand-2); text-decoration: none; }
 .stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 18px 12px; }
@@ -223,7 +224,7 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
   font-family: "Songti SC", "STSong", "SimSun", serif;
 }
 .field { display: flex; gap: 8px; margin: 10px 0; text-align: left; }
-.agree { display: flex; gap: 8px; text-align: left; color: var(--sub); font-size: 12px; margin: 8px 0 16px; }
+.agree { display: flex; align-items: center; gap: 8px; text-align: left; color: var(--sub); font-size: 12px; margin: 8px 0 16px; }
 .modal-mask { position: absolute; inset: 0; background: rgba(48, 32, 18, .42); z-index: 20; display: flex; align-items: flex-end; }
 .modal-mask.center { align-items: center; justify-content: center; padding: 22px; }
 .sheet, .dialog { background: #fffdf8; max-height: 78%; overflow: auto; }

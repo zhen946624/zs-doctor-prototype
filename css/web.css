@@ -24,6 +24,7 @@ html, body { margin: 0; height: 100%; color: var(--ink); background:
   radial-gradient(640px 260px at 100% 0%, rgba(196, 160, 106, .18), transparent 62%),
   linear-gradient(180deg, #f8efe4, var(--bg) 220px); }
 button, input, select, textarea { font-family: inherit; font-size: 14px; color: inherit; }
+input[type="checkbox"] { accent-color: var(--brand); width: 16px; height: 16px; margin: 0; flex: none; vertical-align: middle; }
 button { cursor: pointer; }
 a { color: var(--brand-2); text-decoration: none; }
 img { max-width: 100%; }
@@ -59,7 +60,7 @@ textarea.control { height: auto; min-height: 84px; padding: 8px 12px; resize: ve
 .btn-danger { background: #fff; color: var(--danger); border-color: #f3d0c8; }
 .btn-block { width: 100%; height: 44px; font-size: 16px; }
 .btn-code { width: 112px; height: 40px; background: var(--brand); color: #fff; border: none; border-radius: 10px; }
-.agree { display: flex; gap: 8px; color: var(--sub); font-size: 13px; margin: 8px 0 18px; align-items: flex-start; }
+.agree { display: flex; gap: 8px; color: var(--sub); font-size: 13px; margin: 8px 0 18px; align-items: center; }
 .mode-row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
 .layout { height: 100vh; display: flex; background: var(--bg); }
 .sider { width: var(--sider); background: linear-gradient(180deg, #fffdf8, #fbf6ee); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex: none; padding: 14px 12px; }
