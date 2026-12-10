@@ -396,7 +396,7 @@
       ? `<button class="btn btn-primary svc-send" data-act="svc-send">发送</button>`
       : `<button class="ico-btn" data-act="svc-plus" aria-label="更多">${plus}</button>`;
     const foot = `<div class="composer svc-compose"><button class="ico-btn" data-act="svc-voice" aria-label="语音">${mic}</button><input class="svc-input" data-bind="serviceDraft" data-render="1" placeholder="输入消息" value="${esc(draft)}"/><button class="ico-btn" data-act="svc-emoji" aria-label="表情">${smile}</button>${send}</div>`;
-    const center = `<div class="svc-id">${serviceFace(36)}<div><b>仲圣助理</b><div class="sub">9:00-21:00</div></div></div>`;
+    const center = `<div class="svc-id">${serviceFace(36)}<div><b>仲圣助理</b><div class="sub">${esc(S.assistantHours || "9:00-21:00")}</div></div></div>`;
     return frame({ back: S.serviceBack || "/studio", navClass: "svc", center, body, foot, fill: true });
   }
 
@@ -1033,7 +1033,7 @@
     let body = "";
     if (S.serverTab === "业务") {
       const biz = S.biz || {};
-      const opened = [["text", "图文"], ["phone", "电话"], ["video", "视频"], ["face", "面对面开方"], ["photo", "拍方"], ["tcm", "中药"], ["west", "西药建议"], ["exam", "检查"], ["goods", "商品推荐"], ["report", "报告解读"], ["clone", "数字分身"]].filter(([k]) => biz[k] !== false).map(([, n]) => n);
+      const opened = [["text", "图文"], ["phone", "电话"], ["video", "视频"], ["face", "面对面开方"], ["photo", "拍方"], ["tcm", "中药"], ["west", "西药建议"], ["exam", "检查"], ["goods", "商品推荐"], ["report", "报告解读"], ["clone", "数字分身"]].filter(([k]) => (k === "clone" ? S.cloneOn !== false : biz[k] !== false)).map(([, n]) => n);
       body = `<p class="sub">已开通：${opened.join("、") || "暂无"}。</p><p class="note">问诊费用和接诊时长在工作室设置里调整。这里的开关以后台配置为准。</p>`;
     }
     else if (S.serverTab === "话术") body = D.phrases.map((p, i) => `<button class="cell" data-act="use-phrase" data-i="${i}">${esc(p)}</button>`).join("") + `<button class="btn btn-ghost" data-act="add-phrase">加一条</button>`;
@@ -1105,7 +1105,7 @@
   }
   function viewBankEdit() {
     const b = S.bank;
-    const banks = ["招商银行", "工商银行", "建设银行", "农业银行", "中国银行"];
+    const banks = (S.bankNames && S.bankNames.length) ? S.bankNames : ["招商银行", "工商银行", "建设银行", "农业银行", "中国银行"];
     return frame({ title: "更换银行卡", back: "/bank", body: `<div class="card form-sec"><b>新的收款卡</b><p class="sub">提交后，钱包和提现会改用这张卡。原型不会向银行打款。</p><label class="sub">开户名</label><input class="control" id="bank-name" value="${esc(b.name)}" style="margin:6px 0 10px"/><label class="sub">银行</label><select class="control" id="bank-bank" style="margin:6px 0 10px">${banks.map((n) => `<option ${b.bank === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><label class="sub">卡号</label><input class="control" id="bank-no" inputmode="numeric" placeholder="16 到 19 位卡号" style="margin:6px 0 10px"/><p class="note">当前是${esc(b.bank)}尾号 ${esc(String(b.no).replace(/\s/g, "").slice(-4))}。填写新卡号后才会替换。</p></div>`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="save-bank">提交</button></div>` });
   }
   function viewCommonEdit(id) {
@@ -1137,7 +1137,8 @@
     return frame({ title: o.name, back: "/aptitude", body: `<div class="card">${kv([["机构", esc(o.name)], ["科室", esc(o.section)], ["医师", esc(D.doctor.name)], ["职称", esc(D.doctor.title)], ["审核", tag(o.status)]])}<p class="note">${o.status === "已通过" ? "资质已通过，可在该机构开展互联网诊疗。" : "资料审核中，通过前不能在该机构接诊。"}</p><a class="btn btn-ghost btn-block" href="#/certs/docs">查看证照</a></div>` });
   }
   function viewBroker() {
-    const b = S.broker;
+    const b = S.broker || {};
+    if (b.status === "审核中") return frame({ title: "绑定经纪人", back: "/studio-set", body: `<div class="card"><div class="between"><b>绑定申请</b>${tag("审核中")}</div>${kv([["手机", esc(b.phone)]])}<p class="sub">提交后等后台审核。通过后姓名和手机号会显示在这里。</p></div>` });
     return frame({ title: "绑定经纪人", back: "/studio-set", body: b.bound ? `<div class="card"><div class="between"><b>绑定信息</b>${tag("已绑定")}</div>${kv([["姓名", esc(b.name)], ["手机", esc(b.phone)]])}<p class="sub">经纪人协助处理患者预约、回访和绩效对账。原型不发起真实绑定。</p><button class="btn btn-ghost btn-block" data-act="unbind-ask">解绑经纪人</button></div>` : `<div class="card"><b>绑定说明</b><p class="sub">填写经纪人手机号后提交审核。审核通过后显示在这里。</p><input class="control" id="broker-phone" placeholder="经纪人手机号" style="margin:8px 0"/><button class="btn btn-primary btn-block" data-act="broker-submit">提交审核</button></div>` });
   }
   function viewDiff(pid) {
@@ -1161,7 +1162,7 @@
     return frame({ title: "待训练", back: "/classic", side: `<span class="sub">+4分</span>`, body });
   }
   function viewCancel() {
-    const notes = ["您将无法继续使用此账号登录", "钱包余额会清空，且不能恢复", "已发布的内容和患者资料会清空", "确认后立即退出，这个原型账号不能再进入"];
+    const notes = (S.cancelNotes && S.cancelNotes.length) ? S.cancelNotes : ["您将无法继续使用此账号登录", "钱包余额会清空，且不能恢复", "已发布的内容和患者资料会清空", "确认后立即退出，这个原型账号不能再进入"];
     return frame({ title: "注销账户", back: "/setting", body: `<div class="card"><b>当前正在注销账户</b><p class="sub">注销后不能恢复，请先看完下面的须知。</p></div><div class="card"><b>注销须知</b>${notes.map((n, i) => `<p>${i + 1}. ${n}</p>`).join("")}</div><label class="agree"><input type="checkbox" data-bind="cancelRead" data-render="1" ${S.cancelRead ? "checked" : ""}/>已阅读并同意《注销账户须知》</label>`, foot: `<div class="dock stack"><button class="btn btn-primary btn-block" data-act="cancel-yes" ${S.cancelRead ? "" : "disabled"}>注销账户</button><button class="btn btn-ghost btn-block" data-act="open-cs">联系客服</button></div>` });
   }
   function maskPhone(phone) {
@@ -1188,7 +1189,8 @@
     return frame({ title: "我要反馈问题", back: "/setting", body: `<div class="card"><p class="sub">说说卡顿、开方或患者消息上的问题。原型只记下内容，不会提交到服务器。</p><textarea class="control" id="feedback-text" maxlength="300" placeholder="请描述你遇到的问题" style="min-height:140px"></textarea><div class="between"><span></span><span class="sub" id="feedback-count">0/300</span></div></div>`, foot: `<div class="dock"><button class="btn btn-primary btn-block" data-act="feedback-send">提交</button></div>` });
   }
   function viewAbout() {
-    return frame({ title: "关于", back: "/setting", body: `<div class="card"><b>仲圣医生端</b><p class="sub">当前版本 1.0.0</p><p>面向执业医师的问诊、开方和随访原型。</p></div><div class="card"><b>用户协议</b><p>使用本原型即表示你了解：页面里的患者、处方和支付都是示意，不会产生真实诊疗。</p></div><div class="card"><b>隐私政策</b><p>原型不上传证件照片，不保存真实身份证号，也不会把会话发到外部服务。</p></div><div class="card"><b>数字证书服务协议</b><p>处方签字只在本机演示。不会申请真实数字证书。</p><button class="btn btn-text" data-act="open-cs">联系客服</button></div>` });
+    const ag = S.agreements || {};
+    return frame({ title: "关于", back: "/setting", body: `<div class="card"><b>仲圣医生端</b><p class="sub">当前版本 ${esc(S.appVersion || "1.0.0")}</p><p>面向执业医师的问诊、开方和随访原型。</p></div><div class="card"><b>用户协议</b><p>${esc(ag.user || "使用本原型即表示你了解：页面里的患者、处方和支付都是示意，不会产生真实诊疗。")}</p></div><div class="card"><b>隐私政策</b><p>${esc(ag.privacy || "原型不上传证件照片，不保存真实身份证号，也不会把会话发到外部服务。")}</p></div><div class="card"><b>数字证书服务协议</b><p>${esc(ag.cert || "处方签字只在本机演示。不会申请真实数字证书。")}</p><button class="btn btn-text" data-act="open-cs">联系客服</button></div>` });
   }
   function viewSymptom(id) {
     const p = patient(id);
@@ -1509,6 +1511,15 @@
     if (dump.agentAssist != null) S.agentAssist = !!dump.agentAssist;
     if (dump.agentAuto != null) S.agentAuto = !!dump.agentAuto;
     if (dump.cloneOn != null) S.cloneOn = !!dump.cloneOn;
+    if (dump.assistantHours) S.assistantHours = dump.assistantHours;
+    if (dump.appVersion) S.appVersion = dump.appVersion;
+    if (dump.agreements) S.agreements = Object.assign({}, S.agreements || {}, dump.agreements);
+    if (Array.isArray(dump.cancelNotes) && dump.cancelNotes.length) S.cancelNotes = dump.cancelNotes.slice();
+    if (Array.isArray(dump.assistAsks) && dump.assistAsks.length) S.assistAsks = dump.assistAsks.slice();
+    if (Array.isArray(dump.banks) && dump.banks.length) S.bankNames = dump.banks.slice();
+    if (dump.broker && dump.broker.status) {
+      S.broker = { name: dump.broker.name || "", phone: dump.broker.phone || "", bound: dump.broker.status === "已绑定", status: dump.broker.status };
+    }
     syncPatientsFromOrders();
     if (Array.isArray(dump.goods) && dump.goods.length) D.goods = dump.goods.filter((d) => d.on !== false);
     if (first && dump.rx) {
@@ -1563,6 +1574,15 @@
       d.wallet = S.wallet;
       d.bank = Object.assign({}, d.bank, { name: S.bank.name, bank: S.bank.bank, no: S.bank.no });
       if (S.bankReview) { d.bank.status = "待审核"; S.bankReview = false; }
+      if (S.brokerSync) {
+        const b = S.broker || {};
+        d.broker = { name: b.name || "", phone: b.phone || "", status: b.status || (b.bound ? "已绑定" : "未绑定") };
+        if (S.brokerApply) {
+          d.brokerQueue = ZSLoop.mergeById([S.brokerApply], d.brokerQueue || []);
+          S.brokerApply = null;
+        }
+        S.brokerSync = false;
+      }
     });
     if (dump) S._loopRev = dump.rev;
   }
@@ -1618,8 +1638,8 @@
     if (act === "summary-send") { pushMsg("智能总结：" + patient().disease + " · " + patient().complaint); S.modal = null; toast("已发到会话"); return; }
     if (act === "sum-send") { const text = ((document.getElementById("sum-text") || {}).value || "").trim(); if (!text) { toast("先写小结"); return; } pushMsg("问诊小结：" + text); S.modal = null; toast("已发送"); return; }
     if (act === "unbind-ask") { openModal("解绑经纪人", `<p>是否解除与 ${esc(S.broker.name)} 的绑定关系？</p>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="unbind-yes">确认解绑</button>`, "center"); return; }
-    if (act === "unbind-yes") { S.broker.bound = false; S.modal = null; toast("已解绑"); return; }
-    if (act === "broker-submit") { const phone = (document.getElementById("broker-phone").value || "").trim(); if (!phone) { toast("请填写手机号"); return; } S.broker = { name: "待审核", phone, bound: true }; toast("已提交审核"); return; }
+    if (act === "unbind-yes") { S.broker = { name: "", phone: "", bound: false, status: "未绑定" }; S.brokerSync = true; S.modal = null; shareSnapshot(); toast("已解绑"); return; }
+    if (act === "broker-submit") { const phone = (document.getElementById("broker-phone").value || "").trim(); if (!phone) { toast("请填写手机号"); return; } const id = "bk" + Date.now(); S.broker = { name: "待审核", phone, bound: false, status: "审核中" }; S.brokerApply = { id: id, name: "医生提交", phone: phone, status: "待审核" }; S.brokerSync = true; shareSnapshot(); toast("已提交审核"); return; }
     if (act === "cancel-account") { go("/setting/cancel"); return; }
     if (act === "cancel-yes") { if (!S.cancelRead) { toast("请先阅读并确认注销须知"); return; } S.cancelled = true; S.auth = false; S.login.agree = false; S.login.password = ""; sessionStorage.setItem("zs-m-cancel", "1"); sessionStorage.removeItem("zs-m"); toast("账户已注销"); go("/login"); return; }
     if (act === "diff-new") { S.diffEdit = null; go("/patient/diff-edit/" + raw.dataset.pid); return; }
@@ -2107,7 +2127,8 @@
     if (act === "svc-emoji") { openModal("表情", `<div class="row">${["👍", "🙏", "😊", "🍵"].map((g) => `<button class="btn btn-ghost" data-act="svc-emoji-pick" data-g="${g}">${g}</button>`).join("")}</div>`); return; }
     if (act === "svc-emoji-pick") { S.serviceDraft = (S.serviceDraft || "") + raw.dataset.g; S.modal = null; render(); return; }
     if (act === "svc-plus") {
-      openModal("发给助理", `<button class="cell" data-act="svc-ask" data-q="证照审核要多久？"><span>证照审核</span></button><button class="cell" data-act="svc-ask" data-q="开方时诊金怎么改？"><span>开方和诊金</span></button><button class="cell" data-act="svc-ask" data-q="绩效什么时候到账？"><span>绩效到账</span></button><button class="cell" data-act="svc-photo"><span>相册</span></button><button class="cell" data-act="svc-camera"><span>拍照</span></button>`);
+      const asks = (S.assistAsks && S.assistAsks.length) ? S.assistAsks : ["证照审核要多久？", "开方时诊金怎么改？", "绩效什么时候到账？"];
+      openModal("发给助理", asks.map((q) => `<button class="cell" data-act="svc-ask" data-q="${esc(q)}"><span>${esc(q)}</span></button>`).join("") + `<button class="cell" data-act="svc-photo"><span>相册</span></button><button class="cell" data-act="svc-camera"><span>拍照</span></button>`);
       return;
     }
     if (act === "svc-photo" || act === "svc-camera") { S.modal = null; serviceSay(act === "svc-camera" ? "[拍照]" : "[图片]"); return; }

@@ -369,6 +369,7 @@ p.sub, p.note { margin: 6px 0; }
 .sec b { font-size: 18px; font-weight: 750; letter-spacing: .2px; }
 .sec a { color: #8a7568; font-size: 13px; font-weight: 400; }
 .screen > .between.head { margin: 12px 0; }
+.screen > .between:first-child { margin-bottom: 12px; }
 .studio-head { padding: 8px 2px 12px; }
 .studio-head b { font-size: 18px; }
 .avatar, .pav {
