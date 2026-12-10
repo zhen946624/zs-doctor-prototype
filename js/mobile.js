@@ -1397,6 +1397,41 @@
       const el = app.querySelector(`[data-bind="${CSS.escape(bind)}"]`);
       if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} }
     }
+    pingPreview(r);
+  }
+  function previewInfo(r) {
+    const id = r.rest[0] || "";
+    if (r.name === "classic" && !id) return S.classicTab === "digit" ? "classic-digit" : "classic";
+    if (r.name === "classic") return "classic-detail";
+    if (r.name === "stat") return "stat-" + (id || "patient");
+    if (r.name === "rx") return id ? (id === "detail" ? "rx-detail" : "rx-" + id) : "rx";
+    if (r.name === "patient") {
+      if (!id) return "patient";
+      if (id === "diff" || id === "diff-edit" || id === "add" || id === "book" || id === "edit" || id === "tags" || id === "group") return "patient-" + id;
+      return "patient-detail";
+    }
+    if (r.name === "follow") return id === "add" || id === "edit" ? "follow-" + id : "follow";
+    if (r.name === "article") return !id ? "article" : (id === "new" || id === "edit" ? "article-edit" : "article-detail");
+    if (r.name === "case") return !id ? "case" : (id === "new" || id === "edit" ? "case-edit" : "case-detail");
+    if (r.name === "notify") return id ? "notify-detail" : "notify";
+    if (r.name === "order") return !id ? "order" : (id === "for" ? "order-for" : "order-detail");
+    if (r.name === "report") return id ? "report-detail" : "report";
+    if (r.name === "agent") return "agent-" + (id || "ability");
+    if (r.name === "plan") return id === "edit" ? "plan-edit" : "server";
+    if (r.name === "aptitude") return id ? "aptitude-detail" : "aptitude";
+    if (r.name === "setting") return id ? "setting-" + id : "setting";
+    if (r.name === "profile") return id === "skill" || id === "intro" ? "profile-text" : "profile";
+    if (r.name === "certs") return id === "docs" ? "certs-docs" : "certs";
+    if (r.name === "bank") return id === "edit" ? "bank-edit" : "bank";
+    if (r.name === "clinic") return id ? "clinic-detail" : "clinic";
+    if (r.name === "protocol") return id ? "protocol-detail" : "protocol";
+    if (r.name === "queue") return "queue-" + (id || "phone");
+    if (r.name === "content") return "article";
+    return r.name || "studio";
+  }
+  function pingPreview(r) {
+    if (window.parent === window) return;
+    window.parent.postMessage({ source: "doctor-app", type: "view-change", view: previewInfo(r) }, "*");
   }
 
   function serviceSay(text) {
