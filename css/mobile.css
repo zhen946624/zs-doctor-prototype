@@ -171,6 +171,7 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
 .tool-row .chip { width: 100%; min-width: 0; height: 32px; padding: 0 2px; font-size: 12px; }
 .chip.on { background: var(--soft); color: var(--brand-2); font-weight: 650; }
 .list-btn { width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #f6efe6; padding: 12px 14px; }
+.list-btn:last-child { border-bottom: 0; }
 .list-btn.on { background: #fff8f2; }
 .bubble { max-width: 78%; background: #fff; border-radius: 14px 14px 14px 4px; padding: 10px 12px; margin-bottom: 8px; }
 .bubble.me { margin-left: auto; background: #ffe8d2; border-radius: 14px 14px 4px 14px; }
@@ -238,6 +239,9 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
 .sheet .x, .dialog .x { border: 0; background: transparent; font-size: 22px; color: var(--sub); position: absolute; right: 10px; top: 10px; }
 .dialog footer { padding: 4px 16px 16px; gap: 8px; }
 .dialog footer .btn { flex: 1; height: 42px; border-radius: 12px; }
+.dialog .field { align-items: center; margin: 8px 0; }
+.dialog .field .control { flex: 1; width: auto; min-width: 0; }
+.dialog .field .btn { height: 40px; flex: none; min-width: 72px; }
 .sheet footer { gap: 8px; }
 .sheet footer .btn { flex: 1; }
 .fee-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -301,6 +305,7 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
 .utabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--brand); }
 .utabs.subline { border-bottom: 1px solid #f3eee9; margin-bottom: 4px; }
 .consult-row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #f6efe6; padding: 12px 2px; }
+.consult-row:last-child { border-bottom: 0; }
 .consult-row .grow { flex: 1; min-width: 0; }
 .menu-label { color: var(--sub); font-size: 12px; padding-top: 2px; }
 .mine-stats { background: #fff; border-radius: 16px; margin-bottom: 12px; padding: 12px 0; }
@@ -317,6 +322,7 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 12px; }
 .seg button.on { background: var(--soft); color: var(--brand-2); font-weight: 650; }
 .picks { display: flex; flex-direction: column; }
 .pick { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 2px; border: 0; border-bottom: 1px solid #f3eadf; background: transparent; text-align: left; }
+.pick:last-child { border-bottom: 0; }
 .pick.on { color: #c45c24; font-weight: 700; background: #fff6ec; }
 .pick i { font-style: normal; font-size: 12px; color: #c4a06a; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -488,10 +494,14 @@ label.sub { display: block; }
   box-shadow: 0 12px 24px rgba(224, 122, 50, .18);
 }
 .login-card { text-align: left; margin-top: 16px; }
+.login-card .field { align-items: center; }
+.login-card .field .btn-primary { min-width: 72px; }
 .login-card .note { text-align: center; }
 .login-links { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 0; }
-.login-links.center { justify-content: center; }
 .login-links .btn-text { font-size: 13px; }
+.login-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 0; }
+.login-bar .agree { margin: 0; min-width: 0; flex: 1; }
+.login-bar .btn-text { flex: none; margin-left: auto; font-size: 13px; }
 .btn-primary { border-radius: 999px; background: linear-gradient(180deg, #f0a15a, #e07a32); }
 .btn-block { border-radius: 16px; height: 46px; }
 .bubble { box-shadow: 0 4px 12px rgba(176, 132, 72, .06); }

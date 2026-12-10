@@ -1,6 +1,6 @@
 window.PROTO = {
   doctor: {
-    name: "幸遥",
+    name: "幸运",
     title: "执业医师",
     level: "五级",
     org: "桐君堂",
@@ -35,7 +35,8 @@ window.PROTO = {
     { name: "细辛", price: 1.2, decoct: "", limit: 3 },
     { name: "附片", price: 0.66, decoct: "先煎", limit: 15 },
     { name: "酸枣仁", price: 0.86, decoct: "打碎", limit: 0 },
-    { name: "党参", price: 0.42, decoct: "", limit: 0 }
+    { name: "党参", price: 0.42, decoct: "", limit: 0 },
+    { name: "蝉蜕", price: 0.9, decoct: "", limit: 0 }
   ],
   pharmacies: [
     { id: "cd", name: "成都·药知然", place: "四川成都", forms: ["中药饮片", "免煎颗粒"], decoct: true, status: "正常接单", ship: "顺丰当日达" },
@@ -57,7 +58,9 @@ window.PROTO = {
     { id: "m1", name: "扶正固本膏·成人款", group: "立冬膏方", idea: "黄芪、党参、白术、茯苓、熟地黄", fit: "气虚兼阴血不足，见乏力、食少、睡眠不稳。", form: "膏方" },
     { id: "m2", name: "扶正固本膏·儿童款", group: "立冬膏方", idea: "减量健脾，不用峻补", fit: "儿童脾胃弱、易感。", form: "膏方" },
     { id: "m3", name: "补气养血膏", group: "立冬膏方", idea: "四物合补气", fit: "面色少华，经量偏少。", form: "膏方" },
-    { id: "m4", name: "益胃健脾膏", group: "立冬膏方", idea: "香砂六君意", fit: "饭后胀、纳差。", form: "膏方" }
+    { id: "m4", name: "益胃健脾膏", group: "立冬膏方", idea: "香砂六君意", fit: "饭后胀、纳差。", form: "膏方" },
+    { id: "m5", name: "四物膏", group: "立冬膏方", idea: "熟地、当归、白芍、川芎", fit: "血虚，面色少华，经量偏少。", form: "膏方" },
+    { id: "m6", name: "乌发黑豆膏", group: "立冬膏方", idea: "黑豆、制何首乌、熟地", fit: "须发早白，阴血不足。", form: "膏方" }
   ],
   commons: [
     { id: "c1", name: "归脾加减", disease: "不寐", syndrome: "心脾两虚", herbs: [["生黄芪", 30], ["党参", 15], ["白术", 12], ["茯苓", 15], ["酸枣仁", 20], ["甘草", 6]] },
@@ -71,7 +74,10 @@ window.PROTO = {
   notices: [
     { id: "n1", kind: "平台公告", title: "明医好方｜2026 立冬藏养", body: "顺冬藏之机，守温暖通脉。", time: "12-06", read: false },
     { id: "n2", kind: "工作室消息", title: "线下语音记录功能上线", body: "一键录制线下诊疗对话，整理主诉和现病史。", time: "10:30", read: false },
-    { id: "n3", kind: "工作室消息", title: "电子处方已生成，请您确认", body: "请在48小时内确认并发送方案。患者：幸遥示意单。", time: "08:29", read: true }
+    { id: "n3", kind: "工作室消息", title: "电子处方已生成，请您确认", body: "请在48小时内确认并发送方案。患者：幸运示意单。", time: "08:29", read: true },
+    { id: "n4", kind: "平台公告", title: "拍方确认提醒", body: "照片提交后请在 48 小时内确认方案，患者才能购药。", time: "12-05", read: true },
+    { id: "n5", kind: "工作室消息", title: "拍照开方提交成功", body: "平台会尽快生成电子处方。请留意确认提醒，确认后患者才能购药。", time: "08:29", read: true },
+    { id: "n6", kind: "工作室消息", title: "收入管理调整通知", body: "收入结算将按劳务报酬处理。历史收入不受影响。如有疑问可联系助理。", time: "06-24", read: true }
   ],
   appointments: [
     { id: "a1", when: "2026-12-08 上午", who: "李超", complaint: "胃胀复诊", status: "已约", org: "桐君堂 · 中原门诊", fee: "以医院公示费用为准" },
@@ -94,7 +100,8 @@ window.PROTO = {
   orders: [
     { id: "o1", no: "WZ20261206001", patient: "李超", kind: "图文问诊", amount: 0, status: "问诊中", time: "2026-12-06 09:12", pay: "已支付" },
     { id: "o2", no: "WZ20261206018", patient: "荆凤云", kind: "视频问诊", amount: 20, status: "待支付", time: "2026-12-06 11:02", pay: "待支付" },
-    { id: "o3", no: "CF20261205007", patient: "孙彩祥", kind: "中药处方", amount: 168, status: "待审方", time: "2026-12-05 16:40", pay: "已支付" }
+    { id: "o3", no: "CF20261205007", patient: "孙彩祥", kind: "中药处方", amount: 168, status: "待审方", time: "2026-12-05 16:40", pay: "已支付" },
+    { id: "o4", no: "CF20260829002", patient: "李超", kind: "中药处方", amount: 186, status: "已签收", time: "2026-08-29 10:18", pay: "已支付", signed: "2026-08-31 14:06" }
   ],
   prescriptions: [
     { id: "rx1", patient: "孙彩祥", disease: "不寐", syndrome: "心脾两虚", form: "中药饮片", pharmacy: "成都·药知然", status: "待审方", fee: 0, drug: 168, time: "2026-12-05 16:40", herbs: "生黄芪30g 酸枣仁20g 茯苓15g 甘草6g" },
