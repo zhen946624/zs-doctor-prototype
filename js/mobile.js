@@ -39,7 +39,7 @@
   ];
   const S = {
     auth: sessionStorage.getItem("zs-m") === "1",
-    login: { phone: "", code: "", password: "", agree: false, sent: false },
+    login: { phone: "", code: "", password: "", agree: false, sent: false, mode: "code" },
     toast: "",
     modal: null,
     notifySeen: false,
@@ -333,7 +333,12 @@
 
   function loginView() {
     const L = S.login;
-    return `<div class="stage"><div class="${phoneClass()}">${iosStatus()}<div class="screen"><div class="login-hero"><div class="mark">仲</div><div class="h1">仲圣中医</div><p>幸运 · 桐君堂 · 执业医师</p></div><div class="card login-card"><div class="field"><input class="control" data-bind="login.phone" placeholder="手机号" value="${esc(L.phone)}"/></div><div class="field"><input class="control" data-bind="login.code" placeholder="验证码，原型可留空" value="${esc(L.code)}"/><button class="btn btn-primary" data-act="send-code">${L.sent ? "已发送" : "获取"}</button></div><label class="agree"><input type="checkbox" data-bind="login.agree" ${L.agree ? "checked" : ""}/>已阅读并同意《用户协议》《隐私政策》</label><button class="btn btn-primary btn-block" data-act="login-ok" ${L.agree && !S.cancelled ? "" : "disabled"}>进入仲圣中医</button><p class="note">${S.cancelled ? "账户已注销，不能再进入。" : "原型不发送短信，验证码可留空。"}</p></div></div>${homeBar()}${overlay()}</div></div>`;
+    const mode = L.mode === "password" ? "password" : "code";
+    const credential = mode === "password"
+      ? `<div class="field"><input class="control" data-bind="login.password" type="password" placeholder="密码" value="${esc(L.password)}"/></div><div class="login-links"><button class="btn btn-text" data-act="forgot-password">忘记密码</button><button class="btn btn-text" data-act="login-mode" data-mode="code">验证码登录</button></div>`
+      : `<div class="field"><input class="control" data-bind="login.code" placeholder="验证码，原型可留空" value="${esc(L.code)}"/><button class="btn btn-primary" data-act="send-code">${L.sent ? "已发送" : "获取"}</button></div><div class="login-links center"><button class="btn btn-text" data-act="login-mode" data-mode="password">密码登录</button></div>`;
+    const note = S.cancelled ? "账户已注销，不能再进入。" : (mode === "password" ? (S.password === "123456" ? "初始密码 123456。" : "请输入修改后的密码。") : "原型不发送短信，验证码可留空。");
+    return `<div class="stage"><div class="${phoneClass()}">${iosStatus()}<div class="screen"><div class="login-hero"><div class="mark">仲</div><div class="h1">仲圣中医</div><p>幸运 · 桐君堂 · 执业医师</p></div><div class="card login-card"><div class="field"><input class="control" data-bind="login.phone" placeholder="手机号" value="${esc(L.phone)}"/></div>${credential}<label class="agree"><input type="checkbox" data-bind="login.agree" ${L.agree ? "checked" : ""}/>已阅读并同意《用户协议》《隐私政策》</label><button class="btn btn-primary btn-block" data-act="login-ok" ${L.agree && !S.cancelled ? "" : "disabled"}>进入仲圣中医</button><p class="note">${note}</p></div></div>${homeBar()}${overlay()}</div></div>`;
   }
 
   function viewStatPatient() {
@@ -1604,7 +1609,27 @@
     if (act === "close") { S.herbGram = null; S.modal = null; render(); return; }
     if (act === "toast") { toast(raw.dataset.m || "已记录"); return; }
     if (act === "send-code") { S.login.sent = true; toast("验证码仅作演示"); return; }
-    if (act === "login-ok") { if (S.cancelled) { toast("账户已注销，不能再进入"); return; } if (!S.login.agree) return; S.auth = true; sessionStorage.setItem("zs-m", "1"); go("/studio"); return; }
+    if (act === "login-mode") { S.login.mode = raw.dataset.mode === "password" ? "password" : "code"; render(); return; }
+    if (act === "forgot-password") { S.login.mode = "password"; openModal("忘记密码", `<label class="sub">新密码</label><input class="control" id="fp-new" type="password" placeholder="至少 6 位"/><label class="sub">确认新密码</label><input class="control" id="fp-again" type="password" placeholder="再输入一次"/><p class="note">原型不发送短信。重置后请用新密码登录。</p>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="reset-password">重置</button>`, "center"); return; }
+    if (act === "reset-password") {
+      const next = ((document.getElementById("fp-new") || {}).value || "").trim();
+      const again = ((document.getElementById("fp-again") || {}).value || "").trim();
+      const keep = (msg) => { openModal("忘记密码", `<label class="sub">新密码</label><input class="control" id="fp-new" type="password" placeholder="至少 6 位" value="${esc(next)}"/><label class="sub">确认新密码</label><input class="control" id="fp-again" type="password" placeholder="再输入一次" value="${esc(again)}"/><p class="note">原型不发送短信。重置后请用新密码登录。</p>`, `<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-primary" data-act="reset-password">重置</button>`, "center"); toast(msg); };
+      if (!next) { keep("请填写新密码"); return; }
+      if (next.length < 6) { keep("新密码至少 6 位"); return; }
+      if (next !== again) { keep("两次新密码不一致"); return; }
+      S.password = next; sessionStorage.setItem("zs-m-pwd", next); S.login.password = ""; S.login.mode = "password"; S.modal = null; toast("密码已重置，请用新密码登录"); return;
+    }
+    if (act === "login-ok") {
+      if (S.cancelled) { toast("账户已注销，不能再进入"); return; }
+      if (!S.login.agree) return;
+      if (S.login.mode === "password") {
+        const typed = (S.login.password || "").trim();
+        if (!typed) { toast("请输入密码"); return; }
+        if (typed !== S.password) { toast("密码不正确"); return; }
+      }
+      S.auth = true; sessionStorage.setItem("zs-m", "1"); go("/studio"); return;
+    }
     if (act === "logout") { S.auth = false; sessionStorage.removeItem("zs-m"); go("/login"); return; }
     if (act === "range") { S.range = raw.dataset.k; render(); return; }
     if (act === "range-detail") {

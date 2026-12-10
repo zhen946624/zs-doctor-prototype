@@ -489,6 +489,9 @@ label.sub { display: block; }
 }
 .login-card { text-align: left; margin-top: 16px; }
 .login-card .note { text-align: center; }
+.login-links { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 0; }
+.login-links.center { justify-content: center; }
+.login-links .btn-text { font-size: 13px; }
 .btn-primary { border-radius: 999px; background: linear-gradient(180deg, #f0a15a, #e07a32); }
 .btn-block { border-radius: 16px; height: 46px; }
 .bubble { box-shadow: 0 4px 12px rgba(176, 132, 72, .06); }
