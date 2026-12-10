@@ -333,7 +333,7 @@
 
   function loginView() {
     const L = S.login;
-    return `<div class="stage"><div class="${phoneClass()}">${iosStatus()}<div class="screen"><div class="login-hero"><div class="mark">仲</div><div class="h1">仲圣中医</div><p>幸运 · 桐君堂 · 执业医师</p></div><div class="card login-card"><div class="field"><input class="control" data-bind="login.phone" placeholder="手机号" value="${esc(L.phone)}"/></div><div class="field"><input class="control" data-bind="login.code" placeholder="验证码，原型可留空" value="${esc(L.code)}"/><button class="btn btn-primary" data-act="send-code">${L.sent ? "已发送" : "获取"}</button></div><div class="field"><input class="control" data-bind="login.password" type="password" placeholder="密码" value="${esc(L.password)}"/></div><label class="agree"><input type="checkbox" data-bind="login.agree" ${L.agree ? "checked" : ""}/>已阅读并同意《用户协议》《隐私政策》</label><button class="btn btn-primary btn-block" data-act="login-ok" ${L.agree && !S.cancelled ? "" : "disabled"}>进入仲圣中医</button><p class="note">${S.cancelled ? "账户已注销，不能再进入。" : (S.password === "123456" ? "初始密码 123456。原型不发送短信，验证码可留空。" : "请输入修改后的密码。验证码可留空。")}</p><p class="note"><a href="web.html">打开网页端</a></p></div></div>${homeBar()}${overlay()}</div></div>`;
+    return `<div class="stage"><div class="${phoneClass()}">${iosStatus()}<div class="screen"><div class="login-hero"><div class="mark">仲</div><div class="h1">仲圣中医</div><p>幸运 · 桐君堂 · 执业医师</p></div><div class="card login-card"><div class="field"><input class="control" data-bind="login.phone" placeholder="手机号" value="${esc(L.phone)}"/></div><div class="field"><input class="control" data-bind="login.code" placeholder="验证码，原型可留空" value="${esc(L.code)}"/><button class="btn btn-primary" data-act="send-code">${L.sent ? "已发送" : "获取"}</button></div><label class="agree"><input type="checkbox" data-bind="login.agree" ${L.agree ? "checked" : ""}/>已阅读并同意《用户协议》《隐私政策》</label><button class="btn btn-primary btn-block" data-act="login-ok" ${L.agree && !S.cancelled ? "" : "disabled"}>进入仲圣中医</button><p class="note">${S.cancelled ? "账户已注销，不能再进入。" : "原型不发送短信，验证码可留空。"}</p></div></div>${homeBar()}${overlay()}</div></div>`;
   }
 
   function viewStatPatient() {
@@ -1604,7 +1604,7 @@
     if (act === "close") { S.herbGram = null; S.modal = null; render(); return; }
     if (act === "toast") { toast(raw.dataset.m || "已记录"); return; }
     if (act === "send-code") { S.login.sent = true; toast("验证码仅作演示"); return; }
-    if (act === "login-ok") { if (S.cancelled) { toast("账户已注销，不能再进入"); return; } if (!S.login.agree) return; if ((S.login.password || "") !== S.password) { toast("密码不正确"); return; } S.auth = true; sessionStorage.setItem("zs-m", "1"); go("/studio"); return; }
+    if (act === "login-ok") { if (S.cancelled) { toast("账户已注销，不能再进入"); return; } if (!S.login.agree) return; S.auth = true; sessionStorage.setItem("zs-m", "1"); go("/studio"); return; }
     if (act === "logout") { S.auth = false; sessionStorage.removeItem("zs-m"); go("/login"); return; }
     if (act === "range") { S.range = raw.dataset.k; render(); return; }
     if (act === "range-detail") {
