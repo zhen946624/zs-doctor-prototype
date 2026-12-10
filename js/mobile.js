@@ -1430,8 +1430,10 @@
     return r.name || "studio";
   }
   function pingPreview(r) {
-    if (window.parent === window) return;
-    window.parent.postMessage({ source: "doctor-app", type: "view-change", view: previewInfo(r) }, "*");
+    const view = previewInfo(r);
+    window.__doctorDocView = view;
+    if (typeof window.showDoctorDoc === "function") window.showDoctorDoc(view);
+    if (window.parent !== window) window.parent.postMessage({ source: "doctor-app", type: "view-change", view: view }, "*");
   }
 
   function serviceSay(text) {

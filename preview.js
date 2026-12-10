@@ -7,14 +7,17 @@
   var stored = {};
   try { stored = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { stored = {}; }
   var keys = Object.keys(DOCS);
-  var current = CFG.defaultView && DOCS[CFG.defaultView] ? CFG.defaultView : (keys[0] || "");
-  var editing = false;
   var frame = document.getElementById("prev-frame");
+  var embedded = !frame;
+  if (embedded && window.parent !== window) return;
   var select = document.getElementById("prev-select");
   var render = document.getElementById("prev-render");
   var editor = document.getElementById("prev-editor");
   var text = document.getElementById("prev-text");
   var sub = document.getElementById("prev-sub");
+  if (!select || !render) return;
+  var current = "";
+  var editing = false;
 
   function contentOf(key) {
     if (stored[key] != null) return stored[key];
@@ -54,10 +57,10 @@
     }
     current = key;
     select.value = key;
-    sub.textContent = titleOf(key);
+    if (sub) sub.textContent = titleOf(key);
     render.innerHTML = markdown(contentOf(key));
     render.hidden = false;
-    editor.hidden = true;
+    if (editor) editor.hidden = true;
     editing = false;
   }
   keys.forEach(function (key) {
@@ -67,51 +70,68 @@
     select.appendChild(opt);
   });
   select.addEventListener("change", function () { show(select.value); });
-  document.getElementById("mode-ui").addEventListener("click", function () {
-    document.getElementById("prev-body").classList.add("ui");
+  function bind(id, fn) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", fn);
+  }
+  bind("mode-ui", function () {
+    if (embedded) document.body.classList.add("ui-only");
+    else document.getElementById("prev-body").classList.add("ui");
     document.getElementById("mode-ui").classList.add("on");
     document.getElementById("mode-both").classList.remove("on");
   });
-  document.getElementById("mode-both").addEventListener("click", function () {
-    document.getElementById("prev-body").classList.remove("ui");
+  bind("mode-both", function () {
+    if (embedded) document.body.classList.remove("ui-only");
+    else document.getElementById("prev-body").classList.remove("ui");
     document.getElementById("mode-both").classList.add("on");
     document.getElementById("mode-ui").classList.remove("on");
   });
-  document.getElementById("prev-reload").addEventListener("click", function () {
-    if (frame.contentWindow) frame.contentWindow.location.reload();
+  bind("prev-reload", function () {
+    if (frame && frame.contentWindow) frame.contentWindow.location.reload();
+    else location.reload();
   });
-  document.getElementById("prev-open").addEventListener("click", function () {
-    window.open("preview.html", "_blank");
+  bind("prev-open", function () {
+    window.open("mobile.html" + (location.hash || "#/studio"), "_blank");
   });
-  document.getElementById("prev-jump").addEventListener("click", function () {
+  bind("prev-jump", function () {
     var hash = (DOCS[current] && DOCS[current].hash) || "#/studio";
-    frame.src = entry.split("#")[0] + hash;
+    if (frame) frame.src = entry.split("#")[0] + hash;
+    else location.hash = hash;
   });
-  document.getElementById("prev-edit").addEventListener("click", function () {
+  bind("prev-edit", function () {
     text.value = contentOf(current);
     render.hidden = true;
     editor.hidden = false;
     editing = true;
   });
-  document.getElementById("prev-cancel").addEventListener("click", function () { show(current); });
-  document.getElementById("prev-save").addEventListener("click", function () {
+  bind("prev-cancel", function () { show(current); });
+  bind("prev-save", function () {
     stored[current] = text.value;
     localStorage.setItem(KEY, JSON.stringify(stored));
     show(current);
   });
-  document.getElementById("prev-reset").addEventListener("click", function () {
+  bind("prev-reset", function () {
     if (stored[current] == null) return;
     if (!window.confirm("恢复这一页的默认说明？你改过的文字会丢掉。")) return;
     delete stored[current];
     localStorage.setItem(KEY, JSON.stringify(stored));
     show(current);
   });
+  window.showDoctorDoc = function (view) {
+    if (!view) return;
+    show(view);
+  };
   window.addEventListener("message", function (e) {
     var d = e.data;
     if (!d || d.source !== SOURCE || d.type !== "view-change" || !d.view) return;
-    if (editing) show(current);
     show(d.view);
   });
-  frame.src = entry.split("#")[0] + ((DOCS[current] && DOCS[current].hash) || "#/studio");
-  show(current);
+  if (embedded) {
+    document.body.classList.add("with-spec");
+    show(window.__doctorDocView && DOCS[window.__doctorDocView] ? window.__doctorDocView : "studio");
+  } else {
+    current = CFG.defaultView && DOCS[CFG.defaultView] ? CFG.defaultView : (keys[0] || "");
+    frame.src = entry.split("#")[0] + ((DOCS[current] && DOCS[current].hash) || "#/studio");
+    show(current);
+  }
 })();

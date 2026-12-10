@@ -31,3 +31,19 @@ button, select { font: inherit; }
   .prev-frame-wrap { height: 780px; }
   .prev-docs { width: auto; height: auto; }
 }
+body.spec-host { height: 100%; }
+body.spec-host .spec-row { height: 100%; }
+body.spec-host #spec-top,
+body.spec-host #prev-docs { display: none; }
+body.spec-host.with-spec { display: flex; flex-direction: column; height: 100%; background: #f4f1ec; }
+body.spec-host.with-spec #spec-top { display: flex; }
+body.spec-host.with-spec .spec-row { flex: 1; min-height: 0; display: flex; height: auto; }
+body.spec-host.with-spec #app { flex: 1; min-width: 0; min-height: 0; height: 100%; }
+body.spec-host.with-spec #prev-docs { display: flex; }
+body.spec-host.with-spec.ui-only #prev-docs { display: none; }
+body.spec-host.with-spec .stage { height: 100%; min-height: 0; }
+@media (max-width: 980px) {
+  body.spec-host.with-spec .spec-row { flex-direction: column; overflow: auto; }
+  body.spec-host.with-spec #app { height: 100vh; flex: none; }
+  body.spec-host.with-spec #prev-docs { width: auto; min-height: 60vh; }
+}

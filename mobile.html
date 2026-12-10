@@ -5,11 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>仲圣医生端 · 移动原型</title>
   <link rel="stylesheet" href="css/mobile.css?v=78" />
+  <link rel="stylesheet" href="preview.css?v=2" />
 </head>
-<body>
-  <div id="app"></div>
+<body class="spec-host">
+  <div class="prev-topbar" id="spec-top">
+    <div class="prev-topbar-left">
+      <b class="prev-title">仲圣医生端 · 移动原型</b>
+      <span class="prev-sub" id="prev-sub">工作室</span>
+    </div>
+    <div class="prev-mode">
+      <button type="button" id="mode-ui">仅界面</button>
+      <button type="button" id="mode-both" class="on">界面 + 产品说明文档</button>
+    </div>
+    <div class="prev-topbar-right">
+      <button type="button" id="prev-reload">刷新页面</button>
+    </div>
+  </div>
+  <div class="spec-row">
+    <div id="app"></div>
+    <aside class="prev-docs" id="prev-docs">
+      <div class="prev-docs-head">
+        <b>产品说明文档</b>
+        <span>
+          <button type="button" id="prev-edit">编辑</button>
+          <button type="button" id="prev-reset">恢复默认</button>
+          <button type="button" id="prev-jump">在左侧打开</button>
+        </span>
+      </div>
+      <label class="prev-pick">当前页面
+        <select id="prev-select"></select>
+      </label>
+      <div class="prev-docs-body" id="prev-render"></div>
+      <div class="prev-edit" id="prev-editor" hidden>
+        <textarea id="prev-text"></textarea>
+        <div class="prev-edit-bar">
+          <button type="button" id="prev-save">保存</button>
+          <button type="button" id="prev-cancel">取消</button>
+        </div>
+      </div>
+    </aside>
+  </div>
   <script src="js/data.js?v=6"></script>
   <script src="js/loop.js?v=1"></script>
-  <script src="js/mobile.js?v=130"></script>
+  <script src="js/mobile.js?v=132"></script>
+  <script src="preview.config.js?v=6"></script>
+  <script src="preview.docs-a.js?v=6"></script>
+  <script src="preview.docs-b.js?v=6"></script>
+  <script src="preview.docs-c.js?v=6"></script>
+  <script src="preview.docs-d.js?v=6"></script>
+  <script src="preview.js?v=6"></script>
 </body>
 </html>
