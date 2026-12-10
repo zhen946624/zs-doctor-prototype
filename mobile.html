@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>仲圣医生端 · 移动原型</title>
   <link rel="stylesheet" href="css/mobile.css?v=78" />
-  <link rel="stylesheet" href="preview.css?v=2" />
+  <link rel="stylesheet" href="preview.css?v=3" />
 </head>
 <body class="spec-host">
   <div class="prev-topbar" id="spec-top">
@@ -27,8 +27,6 @@
       <div class="prev-docs-head">
         <b>产品说明文档</b>
         <span>
-          <button type="button" id="prev-edit">编辑</button>
-          <button type="button" id="prev-reset">恢复默认</button>
           <button type="button" id="prev-jump">在左侧打开</button>
         </span>
       </div>
@@ -36,13 +34,6 @@
         <select id="prev-select"></select>
       </label>
       <div class="prev-docs-body" id="prev-render"></div>
-      <div class="prev-edit" id="prev-editor" hidden>
-        <textarea id="prev-text"></textarea>
-        <div class="prev-edit-bar">
-          <button type="button" id="prev-save">保存</button>
-          <button type="button" id="prev-cancel">取消</button>
-        </div>
-      </div>
     </aside>
   </div>
   <script src="js/data.js?v=6"></script>
