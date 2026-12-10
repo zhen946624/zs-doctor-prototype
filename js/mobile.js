@@ -361,7 +361,7 @@
   function viewStatRx() {
     const cards = S.prescriptions.map((x) => {
       const who = S.patients.find((p) => p.name === x.patient);
-      const order = S.orders.find((o) => o.patient === x.patient && !String(o.kind).includes("问诊"));
+      const order = rxOrder(x);
       const label = order ? order.status : x.status;
       const why = (order && order.reject) || x.reject;
       return `<div class="card"><div class="between"><b>${esc(x.patient)}</b>${tag(label)}</div>${why ? `<p class="sub">驳回：${esc(why)}</p>` : ""}<p class="sub">${who ? esc(who.gender) + " " + who.age + "岁 · " : ""}${esc(x.time)}</p><div class="kv"><span>辨病</span><b>${esc(x.disease)} · ${esc(x.syndrome)}</b></div><div class="kv"><span>剂型</span><b>${esc(x.form)}</b></div><p class="sub">${esc(x.herbs)}</p><div class="row"><button class="btn btn-primary" data-act="use-history" data-id="${x.id}">再次开方</button>${order ? `<a class="btn btn-ghost" href="#/order/${order.id}">查看订单</a>` : ""}</div></div>`;
@@ -986,7 +986,7 @@
     const x = S.prescriptions.find((item) => item.id === id);
     if (!x) return frame({ title: "处方", back: "/history", body: `<div class="empty">没有这张处方</div>` });
     const who = S.patients.find((p) => p.name === x.patient);
-    const order = S.orders.find((o) => o.patient === x.patient && !String(o.kind).includes("问诊"));
+    const order = rxOrder(x);
     return frame({ title: "处方详情", back: who ? "/patient/" + who.id : "/history", body: `<div class="card"><div class="between"><b>${esc(x.patient)}</b>${tag(x.status)}</div><p class="sub">${esc(x.time)}</p>${kv([["辨病", esc(x.disease)], ["辨证", esc(x.syndrome)], ["剂型", esc(x.form)], ["药房", esc(x.pharmacy || "—")], ["诊金", x.fee ? "¥" + x.fee : "免费"], ["药费", "¥" + (x.drug || 0)]])}<p>${esc(x.herbs)}</p><div class="row">${`<button class="btn btn-primary" data-act="use-history" data-id="${x.id}">再次开方</button>`}${order ? `<a class="btn btn-ghost" href="#/order/${order.id}">查看订单</a>` : ""}</div></div>` });
   }
   function viewGroup(name) {
@@ -1075,14 +1075,37 @@
     if (S.historyOne) list = list.filter((x) => x.patient);
     const hq = (S.historyQ || "").trim();
     if (hq) list = list.filter((x) => (x.patient + x.disease + x.syndrome + x.herbs).includes(hq));
-    return frame({ title: "历史处方", back: "/rx", side: `<button class="btn btn-text" data-act="history-tab">${S.historyTab === "bought" ? "全部" : "已购药"}</button>`, body: `<input class="control" data-bind="historyQ" data-render="1" placeholder="搜索患者、辨病或药材" value="${esc(S.historyQ || "")}"/><div class="row" style="margin-bottom:8px"><button class="btn btn-ghost" data-act="open-history-disease">辨病 · ${esc(S.historyDisease || "全部")}</button><button class="chip${S.historyOne ? " on" : ""}" data-act="history-one">一人一方</button></div><div class="chips">${forms.map((f) => `<button class="chip${S.historyForm === f ? " on" : ""}" data-act="history-form" data-k="${f}">${f}</button>`).join("")}</div><div class="card">${list.map((x) => { const who = S.patients.find((p) => p.name === x.patient); const order = S.orders.find((o) => o.patient === x.patient && !String(o.kind).includes("问诊")); const tastes = x.herbs.split(/\s+/).filter(Boolean).length; return `<div class="cell"><div style="flex:1"><b>${esc(x.patient)}</b> <span class="sub">${who ? esc(who.gender) + " " + who.age + "岁" : ""}</span> ${tag(x.status)}${x.reject ? `<div class="sub">驳回：${esc(x.reject)}</div>` : ""}<div class="sub">诊断 ${esc(x.disease)} · ${esc(x.syndrome)}</div><div class="sub">处方 ${esc(x.form)} · ${S.rx.days}帖 · 共${tastes}味</div><div class="sub">诊金 ${x.fee ? "¥" + x.fee : "免费"} · ${esc(x.time)}</div><div class="row">${`<button class="btn btn-text" data-act="use-history" data-id="${x.id}">再次开方</button>`}${order ? `<a class="btn btn-text" href="#/order/${order.id}">查看订单</a>` : ""}</div></div></div>`; }).join("") || `<div class="empty">没有处方</div>`}</div>` });
+    return frame({ title: "历史处方", back: "/rx", side: `<button class="btn btn-text" data-act="history-tab">${S.historyTab === "bought" ? "全部" : "已购药"}</button>`, body: `<input class="control" data-bind="historyQ" data-render="1" placeholder="搜索患者、辨病或药材" value="${esc(S.historyQ || "")}"/><div class="row" style="margin-bottom:8px"><button class="btn btn-ghost" data-act="open-history-disease">辨病 · ${esc(S.historyDisease || "全部")}</button><button class="chip${S.historyOne ? " on" : ""}" data-act="history-one">一人一方</button></div><div class="chips">${forms.map((f) => `<button class="chip${S.historyForm === f ? " on" : ""}" data-act="history-form" data-k="${f}">${f}</button>`).join("")}</div><div class="card">${list.map((x) => { const who = S.patients.find((p) => p.name === x.patient); const order = rxOrder(x); const tastes = x.herbs.split(/\s+/).filter(Boolean).length; return `<div class="cell"><div style="flex:1"><b>${esc(x.patient)}</b> <span class="sub">${who ? esc(who.gender) + " " + who.age + "岁" : ""}</span> ${tag(x.status)}${x.reject ? `<div class="sub">驳回：${esc(x.reject)}</div>` : ""}<div class="sub">诊断 ${esc(x.disease)} · ${esc(x.syndrome)}</div><div class="sub">处方 ${esc(x.form)} · ${S.rx.days}帖 · 共${tastes}味</div><div class="sub">诊金 ${x.fee ? "¥" + x.fee : "免费"} · ${esc(x.time)}</div><div class="row">${`<button class="btn btn-text" data-act="use-history" data-id="${x.id}">再次开方</button>`}${order ? `<a class="btn btn-text" href="#/order/${order.id}">查看订单</a>` : ""}</div></div></div>`; }).join("") || `<div class="empty">没有处方</div>`}</div>` });
+  }
+  function orderRx(o) {
+    if (!o || String(o.kind || "").indexOf("处方") < 0) return null;
+    if (o.rxId) {
+      const linked = S.prescriptions.find((x) => x.id === o.rxId);
+      if (linked) return linked;
+    }
+    const byId = S.prescriptions.find((x) => x.id === "rx" + String(o.id || "").replace(/^o/, ""));
+    if (byId && byId.patient === o.patient) return byId;
+    const same = S.prescriptions.filter((x) => x.patient === o.patient && x.time && x.time === o.time);
+    const orders = S.orders.filter((ord) => ord.patient === o.patient && ord.time === o.time && String(ord.kind || "").indexOf("处方") >= 0);
+    return same.length === 1 && orders.length === 1 ? same[0] : null;
+  }
+  function rxOrder(x) {
+    if (!x) return null;
+    if (x.orderId) {
+      const linked = S.orders.find((o) => o.id === x.orderId);
+      if (linked) return linked;
+    }
+    const byId = S.orders.find((o) => o.rxId === x.id || o.id === "o" + String(x.id || "").replace(/^rx/, ""));
+    if (byId && String(byId.kind || "").indexOf("处方") >= 0) return byId;
+    const same = S.orders.filter((o) => o.patient === x.patient && o.time && o.time === x.time && String(o.kind || "").indexOf("处方") >= 0);
+    return same.length === 1 ? same[0] : null;
   }
   function viewOrderDetail(id) {
     const o = S.orders.find((x) => x.id === id);
     if (!o) return frame({ title: "订单", back: "/order", body: `<div class="empty">没有这张订单</div>` });
     const who = S.patients.find((p) => p.name === o.patient);
     const back = S.orderFor && who && who.id === S.orderFor ? "/order/for/" + who.id : "/order";
-    const rx = S.prescriptions.find((x) => x.patient === o.patient);
+    const rx = orderRx(o);
     const next = `${o.status === "待划价" ? `<button class="btn btn-primary btn-block" data-act="price-confirm" data-id="${o.id}">确认方案</button>` : ""}${rx ? `<a class="btn btn-primary btn-block" href="#/rx/detail/${rx.id}">查看处方</a>` : ""}${o.status === "待审方" ? `<a class="btn btn-ghost btn-block" href="#/pharmacist">去审方</a>` : ""}`;
     const herbOrder = o.kind.includes("处方") || o.kind.includes("拍方");
     const shipNote = o.status === "待发货" ? "药房已接单，等待发出。" : o.status === "已发货" ? "已发出，等待签收。" : o.status === "已驳回" ? ("审方未通过。" + (o.reject ? " " + o.reject : "")) : (o.status === "待划价" ? "药房正在划价。确认方案后等待患者支付。" : o.status === "待支付" ? "已确认方案，等待患者支付。支付后进入审方。" : o.status === "已签收" ? "已签收。" : "药师审方通过后才会发货。");
@@ -1403,8 +1426,11 @@
       openModal("特殊药材签字确认", `<p>以下药材剂量已超过药典建议：</p><p class="danger-line">${over.map((h) => esc(h.name) + " " + h.dose + "g").join("、")}</p><label class="agree"><input type="checkbox" id="sign-box"/>我确认以上药材无需修改</label><p class="note">勾选后即可按此开方。</p><p class="note" id="sign-hint"></p>`, `<button class="btn btn-ghost" data-act="close">修改药材</button><button class="btn btn-primary" data-act="confirm-sign">确认开方</button>`, "center");
       return;
     }
-    S.prescriptions.unshift({ id: "rx" + Date.now(), patient: p.name, disease: S.rx.disease, syndrome: S.rx.syndrome, form: S.rx.form, pharmacy: pharmacy().name, status: "待审方", fee: Number(S.rx.fee) || 0, drug: Math.round(herbCost()), time: "刚刚", herbs: S.rx.herbs.map((h) => h.name + h.dose + "g").join(" ") });
-    S.orders.unshift({ id: "o" + Date.now(), no: "CF" + String(Date.now()).slice(-8), patient: p.name, kind: "中药处方", amount: Math.round(herbCost() + Number(S.rx.fee || 0)), status: "待审方", time: "刚刚", pay: "待支付" });
+    const stamp = Date.now();
+    const rxId = "rx" + stamp;
+    const orderId = "o" + stamp;
+    S.prescriptions.unshift({ id: rxId, orderId, patient: p.name, disease: S.rx.disease, syndrome: S.rx.syndrome, form: S.rx.form, pharmacy: pharmacy().name, status: "待审方", fee: Number(S.rx.fee) || 0, drug: Math.round(herbCost()), time: "刚刚", herbs: S.rx.herbs.map((h) => h.name + h.dose + "g").join(" ") });
+    S.orders.unshift({ id: orderId, rxId, no: "CF" + String(stamp).slice(-8), patient: p.name, kind: "中药处方", amount: Math.round(herbCost() + Number(S.rx.fee || 0)), status: "待审方", time: "刚刚", pay: "待支付" });
     p.flag = "reply";
     S.rx.signed = false;
     pushMsg("已发送处方：" + S.rx.disease + " · " + S.rx.form);
@@ -1828,7 +1854,7 @@
     if (act === "pick-region") { S.face.region = raw.dataset.v; S.modal = null; render(); return; }
     if (act === "face-qr") { openModal("患者扫码进入", `<div class="namecard"><div class="namecard-body"><b>${esc(D.doctor.name)}的工作室</b><div class="qrbox" aria-hidden="true"></div><p class="sub">请患者用微信扫码，关注后进入这次面对面问诊。原型不生成真实二维码。</p></div></div>`, `<button class="btn btn-primary btn-block" data-act="close">知道了</button>`, "center"); return; }
     if (act === "face-ask") { const who = S.patients.find((p) => p.id === S.face.patientId); if (!who) { toast("请先选择患者"); return; } if (!(S.face.address || "").trim()) { toast("请填写详细地址"); return; } openModal("确认创建并接诊", `<p>为 ${esc(who.name)} 创建面对面问诊，并进入开方。</p><p class="sub">${esc(S.face.region)} ${esc(S.face.address)}</p>`, `<button class="btn btn-ghost" data-act="close">再看看</button><button class="btn btn-primary" data-act="face-yes">确认接诊</button>`, "center"); return; }
-    if (act === "face-yes") { const who = S.patients.find((p) => p.id === S.face.patientId); if (!who) { toast("请先选择患者"); return; } bindChat(who); S.modal = null; toast("已接诊，可以开方"); go("/rx/online"); return; }
+    if (act === "face-yes") { const who = S.patients.find((p) => p.id === S.face.patientId); if (!who) { toast("请先选择患者"); return; } bindChat(who); if (who.status !== "问诊中") { who.status = "问诊中"; who.flag = "reply"; markConsult(who, "问诊中"); shareSnapshot(); } S.modal = null; toast("已接诊，可以开方"); go("/rx/online", "replace"); return; }
     if (act === "del-herb") { S.rx.herbs.splice(Number(raw.dataset.i), 1); render(); return; }
     if (act === "pick-herb") {
       const item = D.catalog.find((c) => c.name === raw.dataset.name);
