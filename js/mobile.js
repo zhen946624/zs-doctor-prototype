@@ -1072,7 +1072,7 @@
     let list = S.historyTab === "bought" ? S.prescriptions.filter((x) => x.status === "已通过") : S.prescriptions.slice();
     if (S.historyForm !== "全部") list = list.filter((x) => x.form === S.historyForm);
     if (S.historyDisease && S.historyDisease !== "全部") list = list.filter((x) => x.disease === S.historyDisease);
-    if (S.historyOne) list = list.filter((x) => x.patient);
+    if (S.historyOne) { const who = patient(); list = list.filter((x) => x.patient === who.name); }
     const hq = (S.historyQ || "").trim();
     if (hq) list = list.filter((x) => (x.patient + x.disease + x.syndrome + x.herbs).includes(hq));
     return frame({ title: "历史处方", back: "/rx", side: `<button class="btn btn-text" data-act="history-tab">${S.historyTab === "bought" ? "全部" : "已购药"}</button>`, body: `<input class="control" data-bind="historyQ" data-render="1" placeholder="搜索患者、辨病或药材" value="${esc(S.historyQ || "")}"/><div class="row" style="margin-bottom:8px"><button class="btn btn-ghost" data-act="open-history-disease">辨病 · ${esc(S.historyDisease || "全部")}</button><button class="chip${S.historyOne ? " on" : ""}" data-act="history-one">一人一方</button></div><div class="chips">${forms.map((f) => `<button class="chip${S.historyForm === f ? " on" : ""}" data-act="history-form" data-k="${f}">${f}</button>`).join("")}</div><div class="card">${list.map((x) => { const who = S.patients.find((p) => p.name === x.patient); const order = rxOrder(x); const tastes = x.herbs.split(/\s+/).filter(Boolean).length; return `<div class="cell"><div style="flex:1"><b>${esc(x.patient)}</b> <span class="sub">${who ? esc(who.gender) + " " + who.age + "岁" : ""}</span> ${tag(x.status)}${x.reject ? `<div class="sub">驳回：${esc(x.reject)}</div>` : ""}<div class="sub">诊断 ${esc(x.disease)} · ${esc(x.syndrome)}</div><div class="sub">处方 ${esc(x.form)} · ${S.rx.days}帖 · 共${tastes}味</div><div class="sub">诊金 ${x.fee ? "¥" + x.fee : "免费"} · ${esc(x.time)}</div><div class="row">${`<button class="btn btn-text" data-act="use-history" data-id="${x.id}">再次开方</button>`}${order ? `<a class="btn btn-text" href="#/order/${order.id}">查看订单</a>` : ""}</div></div></div>`; }).join("") || `<div class="empty">没有处方</div>`}</div>` });
@@ -1943,7 +1943,13 @@
       S.rx.disease = x.disease; S.rx.syndrome = x.syndrome; S.rx.form = x.form;
       const herbs = x.herbs.split(/\s+/).map((s) => { const m = s.match(/^(.+?)(\d+)g$/); return m ? { name: m[1], dose: Number(m[2]), decoct: "" } : null; }).filter(Boolean);
       if (herbs.length) S.rx.herbs = herbs;
-      toast("已带回开方页"); go("/rx/online"); return;
+      toast("已带回开方页");
+      if (S.trail.length && S.trail[S.trail.length - 1] === "/rx/online") {
+        S.trail.push(S.here || "/history");
+        S.replaceNav = true;
+        location.hash = "#/rx/online";
+      } else go("/rx/online");
+      return;
     }
     if (act === "chat-tab") { S.chatTab = raw.dataset.k; render(); return; }
     if (act === "upload-cert") {
